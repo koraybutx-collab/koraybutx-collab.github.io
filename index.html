@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <!--
-  Özür Dilerim Fıstığım — Romantik 3D Çiçek & Özür Sayfası
-  Tek dosya (HTML + CSS + saf WebGL 1.0 / 2D Canvas yedek motor), harici kütüphane içermez.
-  Tarayıcıda doğrudan açılabilir veya GitHub Pages (index.html) ile paylaşılabilir.
+  Özür Dilerim Fıstığım — Gökkuşağı 3D Çiçek, İmparatorluk İşlemeli Vazo & Açılır Not (Gökkuşağı Sürümü)
+  Tamamen tek dosya (HTML + CSS + saf WebGL 1.0 PBR Motoru + 2D Canvas Yedek Motor).
+  Harici kütüphane, CDN veya görsel dosyası içermez.
+  GitHub Pages üzerinde yayınlamak için dosya adını "index.html" yapabilirsiniz.
 -->
 <html lang="tr">
 <head>
@@ -11,18 +12,19 @@
   <title>Özür Dilerim Fıstığım</title>
   <style>
     :root {
-      --bg-center: #4d2936;
-      --bg-mid: #28151d;
-      --bg-edge: #12090d;
-      --gold: #e6c687;
-      --gold-soft: rgba(230, 198, 135, 0.45);
-      --pink-glow: rgba(255, 105, 168, 0.22);
-      --paper-top: #fdf8f0;
-      --paper-bottom: #f3e8d8;
-      --ink: #3c212b;
-      --ink-soft: #7b4e5e;
-      --seal-main: #a8244f;
-      --seal-dark: #6d1231;
+      --bg-core: #2e1938;
+      --bg-mid: #150c1d;
+      --bg-deep: #07040b;
+      --gold: #e9ca88;
+      --gold-deep: #b88b45;
+      --paper-hi: #fdf9f2;
+      --paper-mid: #f7efe2;
+      --paper-lo: #ebddc8;
+      --ink: #361925;
+      --ink-rose: #6e1a3d;
+      --seal-hi: #e84e84;
+      --seal-mid: #a41a4a;
+      --seal-lo: #570a25;
     }
 
     * {
@@ -35,10 +37,12 @@
       width: 100%;
       min-height: 100%;
       overflow-x: hidden;
-      background: radial-gradient(circle at 38% 45%, var(--bg-center) 0%, var(--bg-mid) 48%, var(--bg-edge) 100%);
-      color: #f9edf1;
+      background:
+        radial-gradient(ellipse 68% 62% at 36% 42%, var(--bg-core) 0%, var(--bg-mid) 46%, var(--bg-deep) 100%);
+      color: #faedf2;
       font-family: "Georgia", "Palatino Linotype", "Book Antiqua", "Times New Roman", serif;
       -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
 
     body {
@@ -48,10 +52,9 @@
       justify-content: center;
       min-height: 100vh;
       min-height: 100dvh;
-      padding: 24px clamp(16px, 4vw, 48px);
+      padding: 20px clamp(14px, 4vw, 48px);
     }
 
-    /* Sıcak stüdyo ışık halesi ve yüzen polen parçacıkları */
     #ambientCanvas {
       position: fixed;
       inset: 0;
@@ -61,15 +64,23 @@
       z-index: 0;
     }
 
+    .studio-vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background: radial-gradient(circle at 42% 46%, transparent 44%, rgba(5, 1, 3, 0.58) 100%);
+    }
+
     .scene-shell {
       position: relative;
       z-index: 1;
       width: 100%;
-      max-width: 1180px;
+      max-width: 1280px;
       display: grid;
-      grid-template-columns: minmax(320px, 1.25fr) minmax(280px, 0.85fr);
+      grid-template-columns: minmax(320px, 1.34fr) minmax(290px, 0.84fr);
       align-items: center;
-      gap: clamp(20px, 4vw, 56px);
+      gap: clamp(18px, 3.8vw, 52px);
     }
 
     .stage-wrap {
@@ -82,11 +93,14 @@
 
     .canvas-halo {
       position: absolute;
-      width: min(82%, 520px);
+      width: min(92%, 620px);
       aspect-ratio: 1 / 1;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(255, 118, 174, 0.24) 0%, rgba(230, 178, 128, 0.10) 42%, rgba(0, 0, 0, 0) 72%);
-      filter: blur(18px);
+      background:
+        conic-gradient(from 0deg, rgba(255, 78, 130, 0.22), rgba(255, 176, 66, 0.20), rgba(74, 226, 152, 0.18), rgba(66, 186, 255, 0.22), rgba(168, 92, 255, 0.22), rgba(255, 78, 130, 0.22));
+      -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.45) 42%, transparent 72%);
+      mask-image: radial-gradient(circle, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.45) 42%, transparent 72%);
+      filter: blur(26px);
       pointer-events: none;
       transform: translateY(-6%);
     }
@@ -94,8 +108,8 @@
     .canvas-box {
       position: relative;
       width: 100%;
-      max-width: 640px;
-      height: clamp(410px, 68vh, 660px);
+      max-width: 750px;
+      height: clamp(430px, 76vh, 740px);
       cursor: grab;
       touch-action: none;
       user-select: none;
@@ -113,105 +127,148 @@
     }
 
     .controls {
-      margin-top: 6px;
+      margin-top: 4px;
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 10px;
       flex-wrap: wrap;
       justify-content: center;
       opacity: 0;
       transform: translateY(10px);
-      animation: fadeUp 1s ease 1.4s forwards;
+      animation: fadeUp 1.1s ease 1.25s forwards;
     }
 
     .hint {
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       letter-spacing: 0.04em;
-      color: rgba(248, 226, 234, 0.68);
+      color: rgba(250, 228, 236, 0.64);
       font-style: italic;
+      margin-right: 4px;
     }
 
-    .replay-btn {
+    .pill-btn {
       appearance: none;
-      border: 1px solid rgba(230, 198, 135, 0.48);
-      background: linear-gradient(180deg, rgba(84, 42, 57, 0.78), rgba(45, 22, 31, 0.86));
-      color: #fbe9ef;
+      border: 1px solid rgba(233, 202, 136, 0.46);
+      background: linear-gradient(180deg, rgba(80, 35, 53, 0.74), rgba(38, 16, 26, 0.86));
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #fcebf1;
       font-family: inherit;
-      font-size: 0.85rem;
-      letter-spacing: 0.05em;
-      padding: 8px 18px;
+      font-size: 0.82rem;
+      letter-spacing: 0.045em;
+      padding: 7px 16px;
       border-radius: 999px;
       cursor: pointer;
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 232, 240, 0.18);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 235, 243, 0.18);
       transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
     }
 
-    .replay-btn:hover {
+    .pill-btn:hover {
       transform: translateY(-1px);
-      border-color: rgba(255, 168, 206, 0.85);
-      background: linear-gradient(180deg, rgba(112, 48, 72, 0.88), rgba(61, 26, 39, 0.92));
-      box-shadow: 0 10px 26px rgba(216, 27, 96, 0.28);
+      border-color: rgba(255, 166, 208, 0.88);
+      background: linear-gradient(180deg, rgba(118, 44, 74, 0.88), rgba(58, 22, 37, 0.94));
+      box-shadow: 0 10px 26px rgba(218, 28, 102, 0.32);
     }
 
-    .replay-btn:active {
+    .pill-btn:active {
       transform: translateY(0);
     }
 
-    /* Kağıt dokulu not kartı */
+    /* ============================================================
+       EL YAPIMI PAMUK KAĞIT NOT KARTI & TIKLAYINCA AÇILAN ALT NOT
+       ============================================================ */
     .note-column {
       display: flex;
       justify-content: center;
       align-items: center;
       opacity: 0;
-      transform: translateY(18px) rotate(0.8deg);
-      animation: cardReveal 1.3s cubic-bezier(0.22, 1, 0.36, 1) 1.1s forwards;
+      transform: translateY(20px) rotate(0.8deg);
+      animation: cardReveal 1.35s cubic-bezier(0.22, 1, 0.36, 1) 1.05s forwards;
+    }
+
+    .note-envelope {
+      position: relative;
+      width: 100%;
+      max-width: 408px;
+      perspective: 1100px;
+    }
+
+    .paper-stack {
+      position: relative;
+      width: 100%;
+      z-index: 3;
+    }
+
+    .paper-under {
+      position: absolute;
+      inset: 5px -4px -5px 6px;
+      border-radius: 5px;
+      background: linear-gradient(160deg, #e5d4be 0%, #cbb49a 100%);
+      transform: rotate(1.6deg);
+      box-shadow: 0 28px 66px rgba(5, 1, 3, 0.68);
+      opacity: 0.88;
+      pointer-events: none;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+    }
+
+    .note-envelope.is-open .paper-under {
+      transform: rotate(0.4deg) translateY(3px);
+      opacity: 0.55;
     }
 
     .paper-card {
       position: relative;
       width: 100%;
-      max-width: 390px;
-      padding: clamp(34px, 5vw, 48px) clamp(26px, 4vw, 38px);
-      border-radius: 6px;
+      padding: clamp(34px, 4.8vw, 48px) clamp(26px, 3.8vw, 38px) clamp(30px, 4vw, 40px);
+      border-radius: 5px;
       background:
-        radial-gradient(circle at 18% 15%, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0) 45%),
-        radial-gradient(circle at 86% 88%, rgba(226, 198, 174, 0.35), rgba(226, 198, 174, 0) 50%),
-        repeating-linear-gradient(
-          0deg,
-          rgba(128, 94, 78, 0.025) 0px,
-          rgba(128, 94, 78, 0.025) 1px,
-          transparent 1px,
-          transparent 4px
-        ),
-        repeating-linear-gradient(
-          90deg,
-          rgba(128, 94, 78, 0.02) 0px,
-          rgba(128, 94, 78, 0.02) 1px,
-          transparent 1px,
-          transparent 5px
-        ),
-        linear-gradient(155deg, var(--paper-top) 0%, #f8efe3 55%, var(--paper-bottom) 100%);
+        radial-gradient(circle at 16% 14%, rgba(255, 255, 255, 0.84), rgba(255, 255, 255, 0) 48%),
+        radial-gradient(circle at 86% 88%, rgba(216, 185, 156, 0.38), rgba(216, 185, 156, 0) 52%),
+        linear-gradient(152deg, var(--paper-hi) 0%, var(--paper-mid) 56%, var(--paper-lo) 100%);
       box-shadow:
-        0 26px 60px rgba(8, 3, 6, 0.62),
-        0 6px 18px rgba(8, 3, 6, 0.38),
-        inset 0 0 0 1px rgba(255, 255, 255, 0.75),
-        inset 0 0 38px rgba(176, 138, 108, 0.16);
+        0 24px 56px rgba(6, 2, 4, 0.64),
+        0 6px 16px rgba(6, 2, 4, 0.36),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.8),
+        inset 0 0 42px rgba(168, 126, 94, 0.17);
       color: var(--ink);
       text-align: center;
-      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      outline: none;
+      transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.48s ease;
     }
 
-    .paper-card:hover {
-      transform: translateY(-4px) rotate(-0.4deg);
+    .paper-card:hover,
+    .paper-card:focus-visible {
+      transform: translateY(-4px) rotate(-0.35deg);
+      box-shadow:
+        0 30px 64px rgba(6, 2, 4, 0.72),
+        0 0 28px rgba(255, 122, 182, 0.18),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.86),
+        inset 0 0 42px rgba(168, 126, 94, 0.18);
     }
 
-    /* Pamuk kağıt lif dokusu (SVG veri URL'i, harici istek yok) */
+    .note-envelope.is-open .paper-card {
+      transform: translateY(-2px) rotate(0deg);
+    }
+
+    .paper-grain {
+      position: absolute;
+      inset: 0;
+      border-radius: 5px;
+      opacity: 0.24;
+      pointer-events: none;
+      mix-blend-mode: multiply;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0.18'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+    }
+
     .paper-card::before {
       content: "";
       position: absolute;
       inset: 11px;
-      border: 1px solid rgba(196, 160, 106, 0.52);
-      border-radius: 3px;
+      border: 1px solid rgba(190, 151, 93, 0.58);
+      border-radius: 2px;
       pointer-events: none;
     }
 
@@ -219,88 +276,262 @@
       content: "";
       position: absolute;
       inset: 15px;
-      border: 1px solid rgba(196, 160, 106, 0.24);
-      border-radius: 2px;
+      border: 1px solid rgba(190, 151, 93, 0.24);
+      border-radius: 1px;
       pointer-events: none;
     }
 
-    .ornament {
+    .corner-dot {
+      position: absolute;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #dcb46e 0%, #9f7539 100%);
+      opacity: 0.74;
+      pointer-events: none;
+    }
+    .corner-dot.tl { top: 9px; left: 9px; }
+    .corner-dot.tr { top: 9px; right: 9px; }
+    .corner-dot.bl { bottom: 9px; left: 9px; }
+    .corner-dot.br { bottom: 9px; right: 9px; }
+
+    .botanical-crest {
+      position: relative;
+      z-index: 1;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
-      margin-bottom: 20px;
-      color: #b78a52;
+      gap: 12px;
+      margin-bottom: 18px;
     }
 
-    .ornament-line {
-      width: 44px;
+    .crest-line {
+      width: 48px;
       height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(183, 138, 82, 0.75), transparent);
+      background: linear-gradient(90deg, transparent, rgba(178, 134, 78, 0.82), transparent);
     }
 
-    .ornament-petal {
-      width: 8px;
-      height: 8px;
-      background: linear-gradient(135deg, #ff5c9e, #b82258);
-      border-radius: 80% 0 80% 0;
-      transform: rotate(45deg);
-      box-shadow: 0 1px 4px rgba(184, 34, 88, 0.35);
+    .crest-svg {
+      width: 24px;
+      height: 24px;
+      filter: drop-shadow(0 1px 2px rgba(164, 29, 75, 0.22));
     }
 
     .note-heading {
-      font-size: clamp(1.78rem, 3.2vw, 2.35rem);
+      position: relative;
+      z-index: 1;
+      font-size: clamp(1.82rem, 3.1vw, 2.42rem);
       font-weight: 400;
       font-style: italic;
       line-height: 1.32;
       letter-spacing: 0.015em;
       color: var(--ink);
-      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
-      margin: 6px 0 18px;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+      margin: 4px 0 16px;
     }
 
     .note-flourish {
-      width: 88px;
+      position: relative;
+      z-index: 1;
+      width: 96px;
       height: 2px;
-      margin: 0 auto 8px;
+      margin: 0 auto 14px;
       border-radius: 2px;
-      background: linear-gradient(90deg, transparent, rgba(216, 48, 112, 0.55), transparent);
+      background: linear-gradient(90deg, transparent, rgba(236, 72, 132, 0.65), rgba(246, 176, 64, 0.65), rgba(68, 198, 168, 0.65), rgba(132, 98, 232, 0.65), transparent);
     }
 
-    /* Koyu gül balmumu mühür */
+    .tap-cue {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      color: #8c5a6c;
+      font-style: italic;
+      opacity: 0.88;
+      transition: opacity 0.35s ease, color 0.35s ease;
+    }
+
+    .tap-cue-arrow {
+      display: inline-block;
+      font-style: normal;
+      font-size: 0.72rem;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .note-envelope.is-open .tap-cue-arrow {
+      transform: rotate(180deg);
+    }
+
+    .paper-card:hover .tap-cue {
+      color: #a62555;
+      opacity: 1;
+    }
+
+    /* Kabartma balmumu mühür */
     .wax-seal {
       position: absolute;
       right: 22px;
-      bottom: -20px;
-      width: 52px;
-      height: 52px;
-      border-radius: 50%;
+      bottom: -22px;
+      z-index: 4;
+      width: 56px;
+      height: 56px;
+      border-radius: 52% 48% 51% 49% / 48% 52% 48% 52%;
       background:
-        radial-gradient(circle at 34% 30%, #e04d7f 0%, var(--seal-main) 46%, var(--seal-dark) 100%);
+        radial-gradient(circle at 32% 28%, var(--seal-hi) 0%, var(--seal-mid) 46%, var(--seal-lo) 100%);
       box-shadow:
-        0 8px 18px rgba(18, 4, 10, 0.48),
-        inset 0 2px 4px rgba(255, 198, 218, 0.42),
-        inset 0 -3px 6px rgba(56, 7, 24, 0.62);
+        0 10px 22px rgba(14, 3, 7, 0.56),
+        0 2px 6px rgba(14, 3, 7, 0.42),
+        inset 0 2px 5px rgba(255, 206, 224, 0.48),
+        inset 0 -4px 7px rgba(48, 5, 20, 0.7);
       display: flex;
       align-items: center;
       justify-content: center;
-      transform: rotate(-8deg);
+      transform: rotate(-9deg);
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.55s ease;
+      animation: sealBreath 3.4s ease-in-out infinite;
+    }
+
+    .note-envelope.is-open .wax-seal {
+      animation: none;
+      transform: rotate(6deg) scale(1.06);
+      box-shadow:
+        0 12px 26px rgba(186, 26, 86, 0.55),
+        0 0 18px rgba(255, 118, 178, 0.45),
+        inset 0 2px 6px rgba(255, 220, 234, 0.62),
+        inset 0 -4px 7px rgba(48, 5, 20, 0.7);
     }
 
     .wax-seal::before {
       content: "";
       position: absolute;
-      inset: 6px;
+      inset: 7px;
       border-radius: 50%;
-      border: 1px solid rgba(255, 206, 224, 0.34);
-      box-shadow: inset 0 1px 3px rgba(58, 8, 24, 0.45);
+      border: 1.2px solid rgba(255, 208, 226, 0.34);
+      box-shadow: inset 0 2px 4px rgba(52, 6, 22, 0.52), 0 1px 0 rgba(255, 212, 228, 0.24);
     }
 
     .wax-heart {
-      width: 16px;
-      height: 16px;
-      fill: rgba(255, 222, 234, 0.86);
-      filter: drop-shadow(0 1px 1px rgba(70, 8, 28, 0.65));
+      width: 17px;
+      height: 17px;
+      fill: rgba(255, 224, 236, 0.9);
+      filter: drop-shadow(0 1px 1.5px rgba(64, 6, 26, 0.72));
+    }
+
+    /* Altında zarifçe açılan ikinci gizli not */
+    .secret-note-tray {
+      position: relative;
+      z-index: 2;
+      width: 92%;
+      margin: -10px auto 0;
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transform-origin: top center;
+      transform: rotateX(-52deg) translateY(-18px) scale(0.96);
+      transition:
+        max-height 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.52s ease,
+        transform 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+        margin-top 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .note-envelope.is-open .secret-note-tray {
+      max-height: 240px;
+      opacity: 1;
+      margin-top: 8px;
+      transform: rotateX(0deg) translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .secret-paper {
+      position: relative;
+      padding: 28px 24px 26px;
+      border-radius: 3px 3px 6px 6px;
+      background:
+        radial-gradient(circle at 50% 10%, rgba(255, 228, 238, 0.52), rgba(255, 228, 238, 0) 62%),
+        linear-gradient(175deg, #fffaf4 0%, #f7ece0 62%, #ecdbc6 100%);
+      box-shadow:
+        0 20px 44px rgba(5, 1, 3, 0.58),
+        0 4px 12px rgba(5, 1, 3, 0.34),
+        inset 0 6px 14px rgba(130, 86, 68, 0.14),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.74);
+      text-align: center;
+      color: var(--ink-rose);
+      overflow: hidden;
+    }
+
+    .secret-paper::before {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border: 1px solid rgba(196, 152, 92, 0.48);
+      border-radius: 2px;
+      pointer-events: none;
+    }
+
+    .secret-divider {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .secret-line {
+      width: 38px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(194, 132, 98, 0.72), transparent);
+    }
+
+    .secret-mini-heart {
+      width: 13px;
+      height: 13px;
+      fill: #d42b6a;
+      filter: drop-shadow(0 1px 3px rgba(212, 43, 106, 0.35));
+    }
+
+    .secret-text {
+      position: relative;
+      z-index: 1;
+      font-size: clamp(1.38rem, 2.3vw, 1.76rem);
+      font-style: italic;
+      font-weight: 400;
+      letter-spacing: 0.02em;
+      line-height: 1.38;
+      color: var(--ink-rose);
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+
+    .sparkle-burst {
+      position: absolute;
+      right: 48px;
+      bottom: 0;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .burst-dot {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff0f6 0%, #ff6aa8 65%, transparent 100%);
+      opacity: 0;
+    }
+
+    @keyframes sealBreath {
+      0%, 100% {
+        transform: rotate(-9deg) scale(1);
+      }
+      50% {
+        transform: rotate(-7deg) scale(1.045);
+      }
     }
 
     @keyframes fadeUp {
@@ -317,58 +548,110 @@
       }
     }
 
-    @media (max-width: 860px) {
+    @media (max-width: 880px) {
       body {
-        padding: 16px 16px 42px;
+        padding: 14px 14px 48px;
         align-items: flex-start;
       }
 
       .scene-shell {
         grid-template-columns: 1fr;
-        gap: 24px;
+        gap: 20px;
       }
 
       .canvas-box {
-        height: clamp(360px, 56vh, 490px);
+        height: clamp(390px, 58vh, 530px);
+      }
+
+      .note-envelope {
+        max-width: 368px;
       }
 
       .paper-card {
-        max-width: 360px;
-        padding: 32px 24px 36px;
+        padding: 32px 24px 30px;
       }
     }
   </style>
 </head>
 <body>
   <canvas id="ambientCanvas" aria-hidden="true"></canvas>
+  <div class="studio-vignette" aria-hidden="true"></div>
 
   <main class="scene-shell">
-    <section class="stage-wrap" aria-label="3 boyutlu vazo ve açılan pembe çiçek">
+    <section class="stage-wrap" aria-label="İmparatorluk işlemeli porselen vazo ve rengarenk gökkuşağı 3D çiçek">
       <div class="canvas-halo" aria-hidden="true"></div>
       <div class="canvas-box" id="canvasBox">
         <canvas id="flowerCanvas"></canvas>
       </div>
       <div class="controls">
-        <span class="hint">Çevirmek için sürükle</span>
-        <button class="replay-btn" id="replayBtn" type="button">Çiçeği yeniden aç</button>
+        <span class="hint">Sürükle · Yakınlaştır</span>
+        <button class="pill-btn" id="replayBtn" type="button">Çiçeği yeniden aç</button>
+        <button class="pill-btn" id="focusBtn" type="button">Yakın çekim</button>
       </div>
     </section>
 
     <aside class="note-column" aria-label="Özür notu">
-      <article class="paper-card">
-        <div class="ornament" aria-hidden="true">
-          <span class="ornament-line"></span>
-          <span class="ornament-petal"></span>
-          <span class="ornament-line"></span>
+      <div class="note-envelope" id="noteEnvelope">
+        <div class="paper-stack">
+          <div class="paper-under" aria-hidden="true"></div>
+          <article
+            class="paper-card"
+            id="noteCard"
+            role="button"
+            tabindex="0"
+            aria-expanded="false"
+            aria-controls="secretNoteTray"
+          >
+            <div class="paper-grain" aria-hidden="true"></div>
+            <span class="corner-dot tl" aria-hidden="true"></span>
+            <span class="corner-dot tr" aria-hidden="true"></span>
+            <span class="corner-dot bl" aria-hidden="true"></span>
+            <span class="corner-dot br" aria-hidden="true"></span>
+
+            <div class="botanical-crest" aria-hidden="true">
+              <span class="crest-line"></span>
+              <svg class="crest-svg" viewBox="0 0 32 32" fill="none">
+                <path d="M16 5C19 9.5 21 13 16 18C11 13 13 9.5 16 5Z" fill="#f03e84" opacity="0.94"/>
+                <path d="M7 13C11.5 13 14.5 14.5 16 18.5C11.5 19.5 8.5 17 7 13Z" fill="#f5a638" opacity="0.88"/>
+                <path d="M25 13C20.5 13 17.5 14.5 16 18.5C20.5 19.5 23.5 17 25 13Z" fill="#52a8f2" opacity="0.88"/>
+                <path d="M16 18.5V27" stroke="#537d4f" stroke-width="1.3" stroke-linecap="round"/>
+                <path d="M16 23C13 22 11.5 20.5 10.5 19.5" stroke="#537d4f" stroke-width="1.1" stroke-linecap="round"/>
+                <path d="M16 23C19 22 20.5 20.5 21.5 19.5" stroke="#537d4f" stroke-width="1.1" stroke-linecap="round"/>
+              </svg>
+              <span class="crest-line"></span>
+            </div>
+
+            <h1 class="note-heading">Özür Dilerim Fıstığım</h1>
+            <div class="note-flourish" aria-hidden="true"></div>
+
+            <div class="tap-cue" id="tapCue">
+              <span id="tapCueText">Devamını okumak için dokun</span>
+              <span class="tap-cue-arrow" aria-hidden="true">▾</span>
+            </div>
+
+            <div class="wax-seal" aria-hidden="true">
+              <svg class="wax-heart" viewBox="0 0 24 24">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+              </svg>
+            </div>
+            <div class="sparkle-burst" id="sparkleBurst" aria-hidden="true"></div>
+          </article>
         </div>
-        <h1 class="note-heading">Özür Dilerim Fıstığım</h1>
-        <div class="note-flourish" aria-hidden="true"></div>
-        <div class="wax-seal" aria-hidden="true">
-          <svg class="wax-heart" viewBox="0 0 24 24">
-            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-          </svg>
+
+        <div class="secret-note-tray" id="secretNoteTray" aria-hidden="true">
+          <div class="secret-paper">
+            <div class="paper-grain" aria-hidden="true"></div>
+            <div class="secret-divider" aria-hidden="true">
+              <span class="secret-line"></span>
+              <svg class="secret-mini-heart" viewBox="0 0 24 24">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+              </svg>
+              <span class="secret-line"></span>
+            </div>
+            <p class="secret-text">Seni çok seviyorum.</p>
+          </div>
         </div>
-      </article>
+      </div>
     </aside>
   </main>
 
@@ -376,13 +659,70 @@
     (function () {
       "use strict";
 
-      /* =========================================================
-         1. ARKA PLAN IŞIK TOZLARI (Yüzen sıcak altın-pembe parçacıklar)
-         ========================================================= */
+      /* =====================================================================
+         0. NOT KARTI AÇILIR ALT NOT ETKİLEŞİMİ ("Seni çok seviyorum.")
+         ===================================================================== */
+      const noteEnvelope = document.getElementById("noteEnvelope");
+      const noteCard = document.getElementById("noteCard");
+      const secretNoteTray = document.getElementById("secretNoteTray");
+      const tapCueText = document.getElementById("tapCueText");
+      const sparkleBurst = document.getElementById("sparkleBurst");
+
+      function spawnSealSparkles() {
+        sparkleBurst.innerHTML = "";
+        for (let i = 0; i < 14; i++) {
+          const dot = document.createElement("span");
+          dot.className = "burst-dot";
+          const ang = (i / 14) * Math.PI * 2 + Math.random() * 0.35;
+          const dist = 26 + Math.random() * 44;
+          const dx = Math.cos(ang) * dist;
+          const dy = Math.sin(ang) * dist;
+          const sz = 4 + Math.random() * 4.5;
+          dot.style.width = sz + "px";
+          dot.style.height = sz + "px";
+          const hue = Math.round((i / 14) * 360);
+          dot.style.background = "radial-gradient(circle, #ffffff 0%, hsl(" + hue + ", 95%, 68%) 62%, transparent 100%)";
+          sparkleBurst.appendChild(dot);
+          dot.animate(
+            [
+              { transform: "translate(0px, 0px) scale(0.4)", opacity: 0.95 },
+              { transform: "translate(" + dx.toFixed(1) + "px, " + dy.toFixed(1) + "px) scale(1.15)", opacity: 0 }
+            ],
+            {
+              duration: 700 + Math.random() * 380,
+              easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+              fill: "forwards"
+            }
+          );
+        }
+      }
+
+      function toggleSecretNote() {
+        const willOpen = !noteEnvelope.classList.contains("is-open");
+        noteEnvelope.classList.toggle("is-open", willOpen);
+        noteCard.setAttribute("aria-expanded", willOpen ? "true" : "false");
+        secretNoteTray.setAttribute("aria-hidden", willOpen ? "false" : "true");
+        tapCueText.textContent = willOpen ? "Notu kapat" : "Devamını okumak için dokun";
+        if (willOpen) {
+          spawnSealSparkles();
+        }
+      }
+
+      noteCard.addEventListener("click", toggleSecretNote);
+      noteCard.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          toggleSecretNote();
+        }
+      });
+
+      /* =====================================================================
+         1. ARKA PLAN STÜDYO BOKEH & SÜZÜLEN ALTIN-PEMBE IŞIK TOZLARI
+         ===================================================================== */
       const ambCanvas = document.getElementById("ambientCanvas");
       const ambCtx = ambCanvas.getContext("2d");
+      const bokehList = [];
       const motes = [];
-      const MOTE_COUNT = 44;
 
       function resizeAmbient() {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -391,16 +731,30 @@
         ambCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
 
-      for (let i = 0; i < MOTE_COUNT; i++) {
+      for (let i = 0; i < 18; i++) {
+        bokehList.push({
+          x: Math.random() * window.innerWidth,
+          y: Math.random() * window.innerHeight,
+          r: 36 + Math.random() * 92,
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.22 + Math.random() * 0.35,
+          driftX: (Math.random() - 0.5) * 0.08,
+          driftY: -0.04 - Math.random() * 0.07,
+          hue: Math.floor((i / 18) * 360 + Math.random() * 18) % 360
+        });
+      }
+
+      for (let i = 0; i < 76; i++) {
         motes.push({
           x: Math.random() * window.innerWidth,
           y: Math.random() * window.innerHeight,
-          r: 0.9 + Math.random() * 2.4,
-          vy: -0.10 - Math.random() * 0.24,
-          vx: (Math.random() - 0.5) * 0.14,
+          r: 0.8 + Math.random() * 2.6,
+          vy: -0.10 - Math.random() * 0.26,
+          vx: (Math.random() - 0.5) * 0.16,
           phase: Math.random() * Math.PI * 2,
-          speed: 0.6 + Math.random() * 1.1,
-          pink: Math.random() > 0.42
+          speed: 0.7 + Math.random() * 1.35,
+          hue: Math.floor(Math.random() * 360),
+          gold: Math.random() < 0.26
         });
       }
 
@@ -409,38 +763,55 @@
         const h = window.innerHeight;
         ambCtx.clearRect(0, 0, w, h);
 
+        for (let i = 0; i < bokehList.length; i++) {
+          const b = bokehList[i];
+          b.x += b.driftX + Math.sin(timeSec * 0.28 + b.phase) * 0.07;
+          b.y += b.driftY;
+          if (b.y < -b.r) { b.y = h + b.r; b.x = Math.random() * w; }
+          if (b.x < -b.r) b.x = w + b.r;
+          if (b.x > w + b.r) b.x = -b.r;
+
+          const pulse = 0.026 + 0.026 * (0.5 + 0.5 * Math.sin(timeSec * b.speed + b.phase));
+          const g = ambCtx.createRadialGradient(b.x, b.y, b.r * 0.15, b.x, b.y, b.r);
+          g.addColorStop(0, "hsla(" + b.hue + ", 92%, 72%, " + pulse.toFixed(4) + ")");
+          g.addColorStop(0.7, "hsla(" + b.hue + ", 88%, 58%, " + (pulse * 0.42).toFixed(4) + ")");
+          g.addColorStop(1, "hsla(" + b.hue + ", 88%, 58%, 0)");
+          ambCtx.fillStyle = g;
+          ambCtx.beginPath();
+          ambCtx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+          ambCtx.fill();
+        }
+
         for (let i = 0; i < motes.length; i++) {
           const m = motes[i];
-          m.x += m.vx + Math.sin(timeSec * 0.5 + m.phase) * 0.08;
+          m.x += m.vx + Math.sin(timeSec * 0.55 + m.phase) * 0.09;
           m.y += m.vy;
-          if (m.y < -12) {
-            m.y = h + 12;
-            m.x = Math.random() * w;
-          }
-          if (m.x < -12) m.x = w + 12;
-          if (m.x > w + 12) m.x = -12;
+          if (m.y < -14) { m.y = h + 14; m.x = Math.random() * w; }
+          if (m.x < -14) m.x = w + 14;
+          if (m.x > w + 14) m.x = -14;
 
-          const twinkle = 0.28 + 0.52 * (0.5 + 0.5 * Math.sin(timeSec * m.speed + m.phase));
-          const grad = ambCtx.createRadialGradient(m.x, m.y, 0, m.x, m.y, m.r * 3.4);
-          if (m.pink) {
-            grad.addColorStop(0, "rgba(255, 186, 218, " + (twinkle * 0.85).toFixed(3) + ")");
-            grad.addColorStop(0.5, "rgba(255, 112, 174, " + (twinkle * 0.30).toFixed(3) + ")");
-            grad.addColorStop(1, "rgba(255, 112, 174, 0)");
+          const twinkle = 0.22 + 0.62 * (0.5 + 0.5 * Math.sin(timeSec * m.speed + m.phase));
+          const rad = m.r * 3.5;
+          const grad = ambCtx.createRadialGradient(m.x, m.y, 0, m.x, m.y, rad);
+          if (m.gold) {
+            grad.addColorStop(0, "rgba(255, 240, 198, " + (twinkle * 0.88).toFixed(3) + ")");
+            grad.addColorStop(0.45, "rgba(238, 196, 124, " + (twinkle * 0.28).toFixed(3) + ")");
+            grad.addColorStop(1, "rgba(238, 196, 124, 0)");
           } else {
-            grad.addColorStop(0, "rgba(255, 232, 184, " + (twinkle * 0.82).toFixed(3) + ")");
-            grad.addColorStop(0.5, "rgba(232, 192, 120, " + (twinkle * 0.26).toFixed(3) + ")");
-            grad.addColorStop(1, "rgba(232, 192, 120, 0)");
+            grad.addColorStop(0, "hsla(" + m.hue + ", 96%, 84%, " + (twinkle * 0.88).toFixed(3) + ")");
+            grad.addColorStop(0.45, "hsla(" + m.hue + ", 92%, 64%, " + (twinkle * 0.30).toFixed(3) + ")");
+            grad.addColorStop(1, "hsla(" + m.hue + ", 92%, 64%, 0)");
           }
           ambCtx.fillStyle = grad;
           ambCtx.beginPath();
-          ambCtx.arc(m.x, m.y, m.r * 3.4, 0, Math.PI * 2);
+          ambCtx.arc(m.x, m.y, rad, 0, Math.PI * 2);
           ambCtx.fill();
         }
       }
 
-      /* =========================================================
-         2. YARDIMCI MATEMATİK VE MATRİS FONKSİYONLARI
-         ========================================================= */
+      /* =====================================================================
+         2. HASSAS 3D MATEMATİK, MATRİS VE İNTERPOLASYON KÜTÜPHANESİ
+         ===================================================================== */
       function clamp(v, lo, hi) {
         return v < lo ? lo : (v > hi ? hi : v);
       }
@@ -449,15 +820,26 @@
         return a + (b - a) * t;
       }
 
+      function smoothstep(e0, e1, x) {
+        const t = clamp((x - e0) / (e1 - e0), 0, 1);
+        return t * t * (3 - 2 * t);
+      }
+
       function easeOutCubic(t) {
         t = clamp(t, 0, 1);
         const u = 1 - t;
         return 1 - u * u * u;
       }
 
+      function easeOutQuart(t) {
+        t = clamp(t, 0, 1);
+        const u = 1 - t;
+        return 1 - u * u * u * u;
+      }
+
       function easeOutBackSoft(t) {
         t = clamp(t, 0, 1);
-        const c1 = 0.9;
+        const c1 = 0.72;
         const c3 = c1 + 1;
         return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
       }
@@ -465,6 +847,34 @@
       function easeInOutSine(t) {
         t = clamp(t, 0, 1);
         return -(Math.cos(Math.PI * t) - 1) * 0.5;
+      }
+
+      function mixColor(c1, c2, t) {
+        return [
+          lerp(c1[0], c2[0], t),
+          lerp(c1[1], c2[1], t),
+          lerp(c1[2], c2[2], t)
+        ];
+      }
+
+      // Canlı, fiziksel olarak dengeli HSL -> doğrusal RGB dönüştürücüsü
+      function hslToRgb(h, s, l) {
+        h = ((h % 1) + 1) % 1;
+        const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+        const p = 2 * l - q;
+        function hue2rgb(t) {
+          if (t < 0) t += 1;
+          if (t > 1) t -= 1;
+          if (t < 1 / 6) return p + (q - p) * 6 * t;
+          if (t < 1 / 2) return q;
+          if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+          return p;
+        }
+        // sRGB'den doğrusal PBR renk uzayına yumuşak geçiş (canlı spektral doygunluk)
+        const r = hue2rgb(h + 1 / 3);
+        const g = hue2rgb(h);
+        const b = hue2rgb(h - 1 / 3);
+        return [Math.pow(r, 1.55), Math.pow(g, 1.55), Math.pow(b, 1.55)];
       }
 
       function mat4Identity() {
@@ -588,107 +998,191 @@
         ]);
       }
 
-      function mixColor(c1, c2, t) {
-        return [
-          lerp(c1[0], c2[0], t),
-          lerp(c1[1], c2[1], t),
-          lerp(c1[2], c2[2], t)
-        ];
-      }
-
-      function computeNormals(positions, indices) {
+      function computeNormalsAndTangents(positions, uvs, indices) {
+        const vertCount = positions.length / 3;
         const normals = new Float32Array(positions.length);
+        const tangents = new Float32Array(positions.length);
+
         for (let i = 0; i < indices.length; i += 3) {
-          const i0 = indices[i] * 3;
-          const i1 = indices[i + 1] * 3;
-          const i2 = indices[i + 2] * 3;
+          const i0 = indices[i];
+          const i1 = indices[i + 1];
+          const i2 = indices[i + 2];
 
-          const x0 = positions[i0], y0 = positions[i0 + 1], z0 = positions[i0 + 2];
-          const x1 = positions[i1], y1 = positions[i1 + 1], z1 = positions[i1 + 2];
-          const x2 = positions[i2], y2 = positions[i2 + 1], z2 = positions[i2 + 2];
+          const p0 = i0 * 3, p1 = i1 * 3, p2 = i2 * 3;
+          const x0 = positions[p0], y0 = positions[p0 + 1], z0 = positions[p0 + 2];
+          const x1 = positions[p1], y1 = positions[p1 + 1], z1 = positions[p1 + 2];
+          const x2 = positions[p2], y2 = positions[p2 + 1], z2 = positions[p2 + 2];
 
-          const ux = x1 - x0, uy = y1 - y0, uz = z1 - z0;
-          const vx = x2 - x0, vy = y2 - y0, vz = z2 - z0;
+          const e1x = x1 - x0, e1y = y1 - y0, e1z = z1 - z0;
+          const e2x = x2 - x0, e2y = y2 - y0, e2z = z2 - z0;
 
-          const nx = uy * vz - uz * vy;
-          const ny = uz * vx - ux * vz;
-          const nz = ux * vy - uy * vx;
+          const nx = e1y * e2z - e1z * e2y;
+          const ny = e1z * e2x - e1x * e2z;
+          const nz = e1x * e2y - e1y * e2x;
 
-          normals[i0] += nx; normals[i0 + 1] += ny; normals[i0 + 2] += nz;
-          normals[i1] += nx; normals[i1 + 1] += ny; normals[i1 + 2] += nz;
-          normals[i2] += nx; normals[i2 + 1] += ny; normals[i2 + 2] += nz;
+          normals[p0] += nx; normals[p0 + 1] += ny; normals[p0 + 2] += nz;
+          normals[p1] += nx; normals[p1 + 1] += ny; normals[p1 + 2] += nz;
+          normals[p2] += nx; normals[p2 + 1] += ny; normals[p2 + 2] += nz;
+
+          const u0 = uvs[i0 * 2], v0 = uvs[i0 * 2 + 1];
+          const u1 = uvs[i1 * 2], v1 = uvs[i1 * 2 + 1];
+          const u2 = uvs[i2 * 2], v2 = uvs[i2 * 2 + 1];
+
+          const du1 = u1 - u0, dv1 = v1 - v0;
+          const du2 = u2 - u0, dv2 = v2 - v0;
+          const fDet = du1 * dv2 - du2 * dv1;
+
+          if (Math.abs(fDet) > 1e-8) {
+            const inv = 1.0 / fDet;
+            const tx = (dv2 * e1x - dv1 * e2x) * inv;
+            const ty = (dv2 * e1y - dv1 * e2y) * inv;
+            const tz = (dv2 * e1z - dv1 * e2z) * inv;
+            tangents[p0] += tx; tangents[p0 + 1] += ty; tangents[p0 + 2] += tz;
+            tangents[p1] += tx; tangents[p1 + 1] += ty; tangents[p1 + 2] += tz;
+            tangents[p2] += tx; tangents[p2 + 1] += ty; tangents[p2 + 2] += tz;
+          }
         }
-        for (let i = 0; i < normals.length; i += 3) {
-          const l = Math.hypot(normals[i], normals[i + 1], normals[i + 2]) || 1;
-          normals[i] /= l;
-          normals[i + 1] /= l;
-          normals[i + 2] /= l;
+
+        for (let i = 0; i < vertCount; i++) {
+          const p = i * 3;
+          let nx = normals[p], ny = normals[p + 1], nz = normals[p + 2];
+          const nl = Math.hypot(nx, ny, nz) || 1;
+          nx /= nl; ny /= nl; nz /= nl;
+          normals[p] = nx; normals[p + 1] = ny; normals[p + 2] = nz;
+
+          let tx = tangents[p], ty = tangents[p + 1], tz = tangents[p + 2];
+          const d = nx * tx + ny * ty + nz * tz;
+          tx -= nx * d; ty -= ny * d; tz -= nz * d;
+          let tl = Math.hypot(tx, ty, tz);
+          if (tl < 1e-5) {
+            if (Math.abs(ny) < 0.9) {
+              tx = nz; ty = 0; tz = -nx;
+            } else {
+              tx = 1; ty = 0; tz = 0;
+            }
+            tl = Math.hypot(tx, ty, tz) || 1;
+          }
+          tangents[p] = tx / tl;
+          tangents[p + 1] = ty / tl;
+          tangents[p + 2] = tz / tl;
         }
-        return normals;
+
+        return { normals, tangents };
       }
 
-      /* =========================================================
-         3. ETKİLEŞİM DURUMU (Döndürme & Yeniden Oynatma)
-         ========================================================= */
+      /* =====================================================================
+         3. ETKİLEŞİM VE KAMERA KONTROLLERİ
+         ===================================================================== */
       const canvas = document.getElementById("flowerCanvas");
       const canvasBox = document.getElementById("canvasBox");
       const replayBtn = document.getElementById("replayBtn");
+      const focusBtn = document.getElementById("focusBtn");
 
       const interaction = {
         dragging: false,
         lastX: 0,
         lastY: 0,
-        rotY: -0.22,
+        rotY: -0.26,
         rotX: 0.14,
         velY: 0,
         velX: 0,
-        autoSpin: 0.14,
+        autoSpin: 0.10,
+        zoom: 8.15,
+        targetZoom: 8.15,
+        targetCamY: 1.62,
+        camY: 1.62,
+        targetLookY: 0.58,
+        lookY: 0.58,
+        closeUp: false,
+        pinchDist: 0,
+        pointers: new Map(),
         startTime: performance.now()
       };
 
-      function startDrag(clientX, clientY) {
-        interaction.dragging = true;
-        interaction.lastX = clientX;
-        interaction.lastY = clientY;
-        interaction.velY = 0;
-        interaction.velX = 0;
-      }
-
-      function moveDrag(clientX, clientY) {
-        if (!interaction.dragging) return;
-        const dx = clientX - interaction.lastX;
-        const dy = clientY - interaction.lastY;
-        interaction.lastX = clientX;
-        interaction.lastY = clientY;
-        interaction.velY = dx * 0.0085;
-        interaction.velX = dy * 0.0055;
-        interaction.rotY += interaction.velY;
-        interaction.rotX = clamp(interaction.rotX + interaction.velX, -0.35, 0.58);
-      }
-
-      function endDrag() {
-        interaction.dragging = false;
-      }
-
       canvasBox.addEventListener("pointerdown", function (e) {
-        startDrag(e.clientX, e.clientY);
+        interaction.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (interaction.pointers.size === 1) {
+          interaction.dragging = true;
+          interaction.lastX = e.clientX;
+          interaction.lastY = e.clientY;
+          interaction.velY = 0;
+          interaction.velX = 0;
+        } else if (interaction.pointers.size === 2) {
+          interaction.dragging = false;
+          const pts = Array.from(interaction.pointers.values());
+          interaction.pinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        }
         if (canvasBox.setPointerCapture) {
           try { canvasBox.setPointerCapture(e.pointerId); } catch (_) {}
         }
       });
+
       canvasBox.addEventListener("pointermove", function (e) {
-        moveDrag(e.clientX, e.clientY);
+        if (!interaction.pointers.has(e.pointerId)) return;
+        interaction.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (interaction.pointers.size === 2) {
+          const pts = Array.from(interaction.pointers.values());
+          const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          if (interaction.pinchDist > 0) {
+            const delta = (interaction.pinchDist - dist) * 0.015;
+            interaction.targetZoom = clamp(interaction.targetZoom + delta, 3.85, 10.2);
+          }
+          interaction.pinchDist = dist;
+          return;
+        }
+
+        if (!interaction.dragging) return;
+        const dx = e.clientX - interaction.lastX;
+        const dy = e.clientY - interaction.lastY;
+        interaction.lastX = e.clientX;
+        interaction.lastY = e.clientY;
+        interaction.velY = dx * 0.0078;
+        interaction.velX = dy * 0.0052;
+        interaction.rotY += interaction.velY;
+        interaction.rotX = clamp(interaction.rotX + interaction.velX, -0.34, 0.62);
       });
-      canvasBox.addEventListener("pointerup", endDrag);
-      canvasBox.addEventListener("pointercancel", endDrag);
+
+      function releasePointer(e) {
+        interaction.pointers.delete(e.pointerId);
+        if (interaction.pointers.size < 2) interaction.pinchDist = 0;
+        if (interaction.pointers.size === 0) interaction.dragging = false;
+      }
+
+      canvasBox.addEventListener("pointerup", releasePointer);
+      canvasBox.addEventListener("pointercancel", releasePointer);
+
+      canvasBox.addEventListener("wheel", function (e) {
+        e.preventDefault();
+        interaction.targetZoom = clamp(interaction.targetZoom + e.deltaY * 0.0038, 3.85, 10.2);
+      }, { passive: false });
 
       replayBtn.addEventListener("click", function () {
         interaction.startTime = performance.now();
       });
 
-      /* =========================================================
-         4. SAF WEBGL 1.0 MOTORU
-         ========================================================= */
+      focusBtn.addEventListener("click", function () {
+        interaction.closeUp = !interaction.closeUp;
+        if (interaction.closeUp) {
+          interaction.targetZoom = 4.45;
+          interaction.targetCamY = 2.52;
+          interaction.targetLookY = 1.88;
+          focusBtn.textContent = "Geniş açı";
+        } else {
+          interaction.targetZoom = 8.15;
+          interaction.targetCamY = 1.62;
+          interaction.targetLookY = 0.58;
+          focusBtn.textContent = "Yakın çekim";
+        }
+      });
+
+      /* =====================================================================
+         4. FİZİKSEL TABANLI (PBR) SAF WEBGL 1.0 MOTORU
+            - Her taç yaprak için özgün çok tonlu renk miksajı (uTintBase, uTintTip)
+            - Porselen vazoda kabartmalı 24K altın yaldız arabesk, madalyon ve
+              botanik sarmaşık işlemeleri (prosedürel PBR metal + normal map)
+            - Cook-Torrance GGX, Clearcoat, Velvet Sheen, SSS, IBL & ACES
+         ===================================================================== */
       function initWebGL() {
         const gl = canvas.getContext("webgl", {
           alpha: true,
@@ -702,7 +1196,10 @@
         const vsSource = `
           attribute vec3 aPos;
           attribute vec3 aNormal;
+          attribute vec3 aTangent;
+          attribute vec2 aUv;
           attribute vec3 aColor;
+          attribute float aAO;
 
           uniform mat4 uProj;
           uniform mat4 uView;
@@ -711,32 +1208,229 @@
 
           varying vec3 vWorldPos;
           varying vec3 vNormal;
+          varying vec3 vTangent;
+          varying vec2 vUv;
           varying vec3 vColor;
+          varying float vAO;
 
           void main() {
             vec4 worldPos = uModel * vec4(aPos, 1.0);
             vWorldPos = worldPos.xyz;
             vNormal = normalize(uNormalMat * aNormal);
+            vTangent = normalize((uModel * vec4(aTangent, 0.0)).xyz);
+            vUv = aUv;
             vColor = aColor;
+            vAO = aAO;
             gl_Position = uProj * uView * worldPos;
           }
         `;
 
         const fsSource = `
-          precision mediump float;
+          #ifdef GL_FRAGMENT_PRECISION_HIGH
+            precision highp float;
+          #else
+            precision mediump float;
+          #endif
 
           varying vec3 vWorldPos;
           varying vec3 vNormal;
+          varying vec3 vTangent;
+          varying vec2 vUv;
           varying vec3 vColor;
+          varying float vAO;
 
           uniform vec3 uCamPos;
-          uniform float uShininess;
-          uniform float uSpecStrength;
+          uniform float uTime;
+          uniform float uMatType;
+          uniform float uRoughness;
           uniform float uMetallic;
+          uniform float uClearcoat;
+          uniform float uClearcoatRough;
           uniform float uSSS;
-          uniform float uRimStrength;
-          uniform vec3 uRimColor;
+          uniform vec3 uSSSColor;
+          uniform float uSheen;
           uniform float uAlpha;
+          uniform vec3 uTintBase;
+          uniform vec3 uTintTip;
+          uniform float uTintMix;
+
+          const float PI = 3.14159265359;
+
+          float hash21(vec2 p) {
+            p = fract(p * vec2(123.34, 456.21));
+            p += dot(p, p + 45.32);
+            return fract(p.x * p.y);
+          }
+
+          float vnoise(vec2 p) {
+            vec2 i = floor(p);
+            vec2 f = fract(p);
+            f = f * f * (3.0 - 2.0 * f);
+            float a = hash21(i);
+            float b = hash21(i + vec2(1.0, 0.0));
+            float c = hash21(i + vec2(0.0, 1.0));
+            float d = hash21(i + vec2(1.0, 1.0));
+            return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+          }
+
+          float fbm(vec2 p) {
+            float v = 0.0;
+            float amp = 0.5;
+            for (int i = 0; i < 3; i++) {
+              v += amp * vnoise(p);
+              p = p * 2.07 + vec2(17.1, 31.4);
+              amp *= 0.5;
+            }
+            return v;
+          }
+
+          // Porselen vazo üzerindeki kabartmalı 24K altın yaldız işlemeleri değerlendiricisi
+          // (8 katlı imparatorluk madalyonları, kıvrımlı barok sarmaşıklar, gül motifi ve inci şeritler)
+          float evalVaseFiligree(vec2 uv) {
+            float u = uv.x; // 0..1 tam çevre
+            float h = uv.y; // 0..1 tabandan ağıza yükseklik
+            float pat = 0.0;
+
+            // 1. ÜST BOYUN ARABESK VE KIVRIMLI HALKA ŞERİDİ (h: 0.72..0.82)
+            float bandTop = smoothstep(0.71, 0.725, h) * (1.0 - smoothstep(0.81, 0.825, h));
+            if (bandTop > 0.001) {
+              float ly = (h - 0.768) / 0.045; // -1..1
+              float wave1 = abs(ly - 0.58 * sin(u * 16.0 * PI * 2.0));
+              float wave2 = abs(ly + 0.58 * sin(u * 16.0 * PI * 2.0));
+              float braid = max(smoothstep(0.22, 0.05, wave1), smoothstep(0.22, 0.05, wave2));
+              float borderLines = max(smoothstep(0.14, 0.03, abs(abs(ly) - 0.86)), 0.0);
+              // Örgü göbeklerindeki minik altın inciler
+              float cellX = fract(u * 16.0) * 2.0 - 1.0;
+              float dotCore = smoothstep(0.32, 0.14, length(vec2(cellX * 1.15, ly * 1.3)));
+              pat = max(pat, max(max(braid, borderLines), dotCore) * bandTop);
+            }
+
+            // 2. GÖVDE İMPARATORLUK MADALYONLARI & BOTANİK GÜL SARMAŞIKLARI (h: 0.31..0.64)
+            float bandBelly = smoothstep(0.295, 0.315, h) * (1.0 - smoothstep(0.635, 0.655, h));
+            if (bandBelly > 0.001) {
+              float ly = (h - 0.475) / 0.165; // -1..1
+              float cellU = fract(u * 8.0) * 2.0 - 1.0; // 8 tekrarlı madalyon hücresi
+
+              // Çift ince altın çerçeve şeridi (alt & üst)
+              float trimLines = max(
+                smoothstep(0.065, 0.018, abs(abs(ly) - 0.92)),
+                smoothstep(0.05, 0.015, abs(abs(ly) - 0.78)) * (0.5 + 0.5 * cos(u * 64.0 * PI * 2.0))
+              );
+
+              // Süslü oval barok madalyon çerçevesi (kartuş)
+              vec2 mp = vec2(cellU * 1.18, ly * 1.36);
+              float ang = atan(mp.y, mp.x);
+              float r = length(mp);
+              float frameR = 0.68 + 0.08 * cos(ang * 4.0) + 0.04 * cos(ang * 8.0);
+              float cartouche = smoothstep(0.085, 0.025, abs(r - frameR));
+              float innerRing = smoothstep(0.055, 0.018, abs(r - (frameR - 0.14)));
+
+              // Madalyon merkezinde 6 yapraklı kabartma altın rozet / gül motifi
+              float rosetteR = 0.24 + 0.11 * cos(ang * 6.0);
+              float rosette = smoothstep(0.06, 0.015, abs(r - rosetteR)) * smoothstep(0.45, 0.12, r);
+              float centerGem = smoothstep(0.11, 0.05, r);
+
+              // Madalyonları birbirine bağlayan kıvrımlı akantus sarmaşıkları & yaprakçıklar
+              float vineS = abs(ly - 0.36 * sin(cellU * PI) * cos(cellU * PI * 0.5));
+              float vineMask = smoothstep(0.56, 0.76, abs(cellU));
+              float vine = smoothstep(0.11, 0.03, vineS) * vineMask;
+              float flourishTop = smoothstep(0.10, 0.03, length(vec2((abs(cellU) - 0.84) * 1.6, (abs(ly) - 0.44) * 1.3)));
+
+              float bellyMotif = max(max(trimLines, max(cartouche, innerRing)), max(max(rosette, centerGem), max(vine, flourishTop)));
+              pat = max(pat, bellyMotif * bandBelly);
+            }
+
+            // 3. ALT GÖVDE LOTUS / DEFNE KEMER İŞLEMESİ (h: 0.12..0.25)
+            float bandLow = smoothstep(0.11, 0.13, h) * (1.0 - smoothstep(0.24, 0.26, h));
+            if (bandLow > 0.001) {
+              float ly = (h - 0.185) / 0.065; // -1..1
+              float cellX = fract(u * 18.0) * 2.0 - 1.0;
+              // Sivri gotik-lotus kemerleri
+              float archY = 0.72 - 1.35 * cellX * cellX;
+              float arch = smoothstep(0.16, 0.04, abs(ly - archY));
+              float innerArch = smoothstep(0.14, 0.04, abs(ly - (archY - 0.36)));
+              float dropBead = smoothstep(0.24, 0.10, length(vec2(cellX * 1.2, (ly + 0.22) * 1.2)));
+              float baseRule = smoothstep(0.12, 0.03, abs(ly + 0.88));
+              pat = max(pat, max(max(arch, innerArch), max(dropBead, baseRule)) * bandLow);
+            }
+
+            // 4. AĞIZ TAÇ DANTEL İŞLEMESİ (h: 0.88..0.96)
+            float bandRim = smoothstep(0.87, 0.885, h) * (1.0 - smoothstep(0.955, 0.97, h));
+            if (bandRim > 0.001) {
+              float ly = (h - 0.92) / 0.042;
+              float cellX = fract(u * 12.0) * 2.0 - 1.0;
+              float festoon = smoothstep(0.18, 0.04, abs(ly + 0.55 * cos(cellX * PI * 0.5)));
+              float tassel = smoothstep(0.22, 0.09, length(vec2(cellX * 1.6, (ly + 0.38) * 1.1)));
+              pat = max(pat, max(festoon, tassel) * bandRim);
+            }
+
+            return clamp(pat, 0.0, 1.0);
+          }
+
+          // Porselen gövdede ince pembe-fildişi kabartma damask mikro deseni (altın dışı alanlarda)
+          float evalPorcelainDamask(vec2 uv) {
+            float u = uv.x * 24.0;
+            float v = uv.y * 16.0;
+            float d1 = sin(u * PI + sin(v * PI) * 0.55) * cos(v * PI);
+            return smoothstep(0.35, 0.85, abs(d1));
+          }
+
+          // Cook-Torrance GGX Dağılımı
+          float D_GGX(float ndh, float rough) {
+            float a = rough * rough;
+            float a2 = a * a;
+            float d = ndh * ndh * (a2 - 1.0) + 1.0;
+            return a2 / max(PI * d * d, 0.0001);
+          }
+
+          float G_SchlickGGX(float ndx, float rough) {
+            float r = rough + 1.0;
+            float k = (r * r) / 8.0;
+            return ndx / max(ndx * (1.0 - k) + k, 0.0001);
+          }
+
+          float G_Smith(float ndv, float ndl, float rough) {
+            return G_SchlickGGX(ndv, rough) * G_SchlickGGX(ndl, rough);
+          }
+
+          vec3 F_Schlick(float cosTheta, vec3 F0) {
+            float m = clamp(1.0 - cosTheta, 0.0, 1.0);
+            float m2 = m * m;
+            return F0 + (1.0 - F0) * (m2 * m2 * m);
+          }
+
+          vec3 sampleStudioEnv(vec3 R, float rough) {
+            vec3 dir = normalize(R);
+            float up = clamp(dir.y * 0.5 + 0.5, 0.0, 1.0);
+
+            vec3 env = mix(vec3(0.09, 0.04, 0.06), vec3(0.31, 0.22, 0.27), pow(max(up, 0.0001), 0.75));
+
+            vec3 box1Dir = normalize(vec3(0.58, 0.62, 0.52));
+            float box1 = smoothstep(0.68 - rough * 0.35, 0.96, dot(dir, box1Dir));
+            env += vec3(1.90, 1.72, 1.58) * box1 * (1.15 - rough * 0.65);
+
+            vec3 box2Dir = normalize(vec3(-0.74, 0.42, -0.52));
+            float box2 = smoothstep(0.62 - rough * 0.30, 0.94, dot(dir, box2Dir));
+            env += vec3(1.22, 1.16, 1.38) * box2 * (1.05 - rough * 0.55);
+
+            vec3 box3Dir = normalize(vec3(0.0, 0.98, 0.18));
+            float box3 = smoothstep(0.75 - rough * 0.35, 0.98, dot(dir, box3Dir));
+            env += vec3(1.14, 0.98, 0.86) * box3 * (0.85 - rough * 0.45);
+
+            float floorBounce = smoothstep(0.15, -0.65, dir.y);
+            env += vec3(0.24, 0.11, 0.15) * floorBounce;
+
+            return env;
+          }
+
+          vec3 acesToneMap(vec3 x) {
+            const float a = 2.51;
+            const float b = 0.03;
+            const float c = 2.43;
+            const float d = 0.59;
+            const float e = 0.14;
+            return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+          }
 
           void main() {
             vec3 N = normalize(vNormal);
@@ -744,83 +1438,267 @@
               N = -N;
             }
 
+            vec3 T = vTangent - N * dot(N, vTangent);
+            float tLen = length(T);
+            T = (tLen > 0.0001) ? (T / tLen) : normalize(cross(N, abs(N.y) < 0.9 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0)));
+            vec3 B = cross(N, T);
+
+            vec3 albedo = vColor;
+            float rough = uRoughness;
+            float metal = uMetallic;
+            float clearcoat = uClearcoat;
+            float sssAmount = uSSS;
+            float alpha = uAlpha;
+            float dhdu = 0.0;
+            float dhdv = 0.0;
+
+            if (uMatType > 1.5 && uMatType < 2.5) {
+              // TAÇ YAPRAK: Her yaprak için özgün çok tonlu boyama + ince yelpaze damarları + kadife doku
+              float u = vUv.x;
+              float v = vUv.y * 2.0 - 1.0;
+              float av = abs(v);
+
+              // Her taç yaprak için saf gökkuşağı çift-ton geçişi (tabandan uca ve kenarlara doğru)
+              if (uTintMix > 0.001) {
+                float clawMask = smoothstep(0.0, 0.13, u);
+                float gradT = smoothstep(0.10, 0.86, u);
+                float edgeT = smoothstep(0.32, 1.0, av) * smoothstep(0.16, 0.92, u) * 0.46;
+                vec3 customGrad = mix(uTintBase, uTintTip, clamp(gradT + edgeT, 0.0, 1.0));
+                // Çok dipte sıcak krem-altın tırnak geçişi
+                vec3 botanicalGrad = mix(mix(vec3(0.96, 0.86, 0.72), uTintBase, 0.55), customGrad, clawMask);
+                albedo = mix(albedo, botanicalGrad, uTintMix);
+              }
+
+              float fanAngle = v / (0.26 + u * 0.86);
+              float primaryVeins = sin(fanAngle * 26.0 + sin(u * 5.2) * 0.45);
+              float fineVeins = sin(fanAngle * 72.0 + u * 4.2) * 0.45;
+              float microCell = fbm(vec2(v * 24.0, u * 36.0)) - 0.5;
+
+              float veinMask = smoothstep(0.05, 0.24, u) * (1.0 - smoothstep(0.84, 1.0, u) * 0.45);
+              dhdv = (cos(fanAngle * 26.0) * 0.17 + cos(fanAngle * 72.0) * 0.075) * veinMask + microCell * 0.085;
+              dhdu = (microCell * 0.065) + sin(u * 18.0) * 0.028 * veinMask;
+
+              float veinTint = (primaryVeins * 0.5 + 0.5) * 0.085 * veinMask;
+              // İnce damarlar yaprak rengini hafifçe koyulaştırıp derinleştirir
+              albedo *= (0.95 + veinTint + microCell * 0.07);
+
+              // Uç ve kenarlarda narin incelme ve şeffaf ışık geçişi
+              float thinness = smoothstep(0.16, 0.96, u) * 0.68 + smoothstep(0.32, 1.0, av) * 0.46;
+              sssAmount = uSSS * (0.46 + 0.86 * thinness);
+              rough = clamp(uRoughness + microCell * 0.09 - veinTint * 0.25, 0.22, 0.72);
+
+            } else if (uMatType > 2.5 && uMatType < 3.5) {
+              // YEŞİL YAPRAK: Orta damar + balıksırtı yan damarlar + mumsu parlaklık
+              float u = vUv.x;
+              float v = vUv.y * 2.0 - 1.0;
+              float av = abs(v);
+
+              float midrib = exp(-av * 26.0);
+              float lateralPhase = (u * 14.0 - av * 5.2);
+              float lv = max(0.0, cos(lateralPhase * PI));
+              float lv2 = lv * lv;
+              float lateralVeins = (lv2 * lv2 * lv2) * smoothstep(0.06, 0.22, av) * (1.0 - smoothstep(0.75, 0.98, av));
+              float leafNoise = fbm(vec2(u * 18.0, v * 16.0)) - 0.5;
+
+              dhdv = -sign(v) * midrib * 0.48 + sin(lateralPhase * PI) * 0.14 * (1.0 - midrib) + leafNoise * 0.07;
+              dhdu = -sin(lateralPhase * PI) * 0.16 + leafNoise * 0.05;
+
+              albedo = mix(albedo, albedo * vec3(1.22, 1.32, 0.96), clamp(midrib * 0.52 + lateralVeins * 0.34, 0.0, 0.65));
+              albedo *= (0.95 + leafNoise * 0.10);
+              rough = clamp(uRoughness - lateralVeins * 0.06 + leafNoise * 0.08, 0.18, 0.58);
+
+            } else if (uMatType < 0.5) {
+              // İŞLEMELİ İMPARATORLUK PORSELEN VAZO:
+              // Kabartmalı 24K altın yaldız madalyonlar, barok sarmaşıklar & ince gül-porselen damask doku
+              vec2 vuv = vUv;
+              float epsU = 0.0014;
+              float epsV = 0.0022;
+              float filC = evalVaseFiligree(vuv);
+              float filU = evalVaseFiligree(vuv + vec2(epsU, 0.0));
+              float filV = evalVaseFiligree(vuv + vec2(0.0, epsV));
+
+              float glazeGrain = fbm(vuv * vec2(52.0, 30.0)) - 0.5;
+              float damask = evalPorcelainDamask(vuv) * smoothstep(0.28, 0.34, vuv.y) * (1.0 - smoothstep(0.64, 0.70, vuv.y));
+
+              // Kabartma normal eğimi (altın yaldız porselen yüzeyinden dışarı kabarır)
+              dhdu = (filU - filC) * 4.2 + glazeGrain * 0.018;
+              dhdv = (filV - filC) * 4.2 + glazeGrain * 0.018;
+
+              // Porselenin üzerine yumuşak pastel gül-pembe mine gölgesi (madalyonların içinde)
+              float medInside = smoothstep(0.32, 0.36, vuv.y) * (1.0 - smoothstep(0.60, 0.64, vuv.y));
+              vec3 porcelainTone = mix(albedo, albedo * vec3(1.01, 0.955, 0.965), damask * 0.45 * medInside);
+              porcelainTone *= (0.985 + glazeGrain * 0.025);
+
+              // Altın yaldız işlemeli bölgelerde gerçek 24K metalik şampanya altınına geçiş
+              vec3 goldEnamel = mix(vec3(0.84, 0.65, 0.30), vec3(0.99, 0.87, 0.54), 0.55 + 0.35 * sin(vuv.x * 16.0 * PI + vuv.y * 8.0));
+              albedo = mix(porcelainTone, goldEnamel, filC);
+              metal = mix(uMetallic, 0.93, filC);
+              rough = mix(clamp(uRoughness + glazeGrain * 0.03, 0.06, 0.22), 0.16, filC);
+              clearcoat = mix(uClearcoat, 0.38, filC);
+
+            } else if (uMatType > 0.5 && uMatType < 1.5) {
+              // 24K ŞAMPANYA ALTINI KULPLAR, İNCİLER VE ŞERİTLER: Fırçalanmış kabartma altın
+              float brush = vnoise(vec2(vUv.x * 20.0, vUv.y * 160.0)) - 0.5;
+              float chase = sin(vUv.x * 64.0 * PI) * 0.03;
+              dhdv = brush * 0.08 + chase;
+              dhdu = brush * 0.02;
+              rough = clamp(uRoughness + brush * 0.06, 0.10, 0.32);
+
+            } else if (uMatType > 3.5 && uMatType < 4.5) {
+              // ÇİY DAMLASI & VAZO SUYU
+              float ripple = sin(vUv.x * 24.0 + uTime * 1.4) * cos(vUv.y * 24.0 - uTime * 1.1) * 0.015;
+              dhdu = ripple;
+              dhdv = -ripple;
+
+            } else if (uMatType > 5.5) {
+              // KOYU SATEN MERMER / GÜL AĞACI MASA YÜZEYİ
+              vec2 p = vWorldPos.xz;
+              float dist = length(p);
+              float vein = fbm(p * 1.85 + vec2(fbm(p * 3.2) * 1.4, 0.0));
+              float marbleLine = smoothstep(0.46, 0.53, vein) - smoothstep(0.53, 0.60, vein);
+              float micro = fbm(p * 12.0) - 0.5;
+
+              albedo = mix(albedo, vec3(0.25, 0.15, 0.19), marbleLine * 0.48);
+              albedo *= (0.94 + micro * 0.09);
+
+              float contactShadow = smoothstep(0.42, 1.46, dist);
+              albedo *= mix(0.20, 1.0, contactShadow);
+
+              // Üstteki gökkuşağı çiçeğinin koyu parlak mermer masadaki zarif prizmatik yansıması
+              float bloomReflect = exp(-dist * dist * 0.36) * smoothstep(0.52, 1.24, dist);
+              float angT = atan(p.y, p.x);
+              vec3 prismBounce = 0.5 + 0.5 * cos(angT + vec3(0.0, 2.094, 4.188));
+              albedo += (prismBounce * 0.14 + vec3(0.05, 0.04, 0.06)) * bloomReflect;
+
+              dhdu = micro * 0.025;
+              dhdv = micro * 0.025;
+              rough = clamp(uRoughness + marbleLine * 0.06 + micro * 0.04, 0.14, 0.38);
+              alpha = smoothstep(3.65, 1.85, dist);
+            }
+
+            N = normalize(N - T * dhdu - B * dhdv);
+
             vec3 V = normalize(uCamPos - vWorldPos);
+            float ndv = max(dot(N, V), 0.001);
+            vec3 F0 = mix(vec3(0.04), albedo, metal);
 
-            // 1. Sıcak ana anahtar ışık (sağ üst önden)
-            vec3 L1 = normalize(vec3(3.4, 5.2, 4.6));
-            vec3 C1 = vec3(1.05, 0.97, 0.92);
+            // 3 Noktalı Stüdyo Işık Kurulumu (Tüm gökkuşağı renklerini canlı gösteren dengeli stüdyo ışığı)
+            vec3 L1 = normalize(vec3(3.8, 5.6, 4.9));
+            vec3 C1 = vec3(2.78, 2.66, 2.52);
 
-            // 2. Yumuşak pembe dolgu ışığı (sol yandan)
-            vec3 L2 = normalize(vec3(-4.2, 2.2, 2.4));
-            vec3 C2 = vec3(0.74, 0.42, 0.56);
+            vec3 L2 = normalize(vec3(-4.8, 2.4, 2.6));
+            vec3 C2 = vec3(1.06, 1.04, 1.20);
 
-            // 3. Arka kontur ışığı (yaprakları karanlık fondan ayırır)
-            vec3 L3 = normalize(vec3(-0.8, 3.6, -4.5));
-            vec3 C3 = vec3(1.05, 0.68, 0.84);
+            vec3 L3 = normalize(vec3(-1.1, 4.2, -5.2));
+            vec3 C3 = vec3(2.28, 2.18, 2.34);
 
-            float ndl1 = max(dot(N, L1), 0.0);
-            float ndl2 = max(dot(N, L2), 0.0);
-            float ndl3 = max(dot(N, L3), 0.0);
+            vec3 Lo = vec3(0.0);
 
-            // Yumuşak sarmal difüz aydınlatma (wrap diffuse)
-            float wrap1 = max((dot(N, L1) + 0.32) / 1.32, 0.0);
-            float wrap2 = max((dot(N, L2) + 0.35) / 1.35, 0.0);
+            // Işık 1
+            {
+              vec3 H = normalize(V + L1);
+              float ndl = max(dot(N, L1), 0.0);
+              float ndh = max(dot(N, H), 0.0);
+              float vdh = max(dot(V, H), 0.0);
 
-            // Ortam ışığı
-            vec3 ambient = vColor * vec3(0.30, 0.24, 0.28);
+              float D = D_GGX(ndh, rough);
+              float G = G_Smith(ndv, ndl, rough);
+              vec3 F = F_Schlick(vdh, F0);
+              vec3 spec = (D * G * F) / max(4.0 * ndv * ndl, 0.001);
+              vec3 kD = (vec3(1.0) - F) * (1.0 - metal);
 
-            // Ana difüz bileşen
-            vec3 diffuse = vColor * (C1 * wrap1 * 0.82 + C2 * wrap2 * 0.34 + C3 * ndl3 * 0.22);
+              float wrapNdl = max((dot(N, L1) + 0.18 * sssAmount) / (1.0 + 0.18 * sssAmount), 0.0);
+              vec3 diff = kD * albedo / PI;
 
-            // Yüzey altı ışık geçişi (taç yapraklarda canlı pembe parıltı)
-            float backLight = pow(clamp(dot(V, -L1) * 0.5 + 0.5, 0.0, 1.0), 2.2);
-            float backLight3 = pow(clamp(dot(V, -L3) * 0.5 + 0.5, 0.0, 1.0), 1.8);
-            vec3 sssGlow = vColor * vec3(1.22, 0.58, 0.82) * (backLight * 0.42 + backLight3 * 0.46) * uSSS;
+              float Dc = D_GGX(ndh, uClearcoatRough);
+              float Gc = G_Smith(ndv, ndl, uClearcoatRough);
+              float mv = clamp(1.0 - vdh, 0.0, 1.0); float mv2 = mv * mv;
+              float Fc = 0.04 + 0.96 * (mv2 * mv2 * mv);
+              float ccSpec = clearcoat * (Dc * Gc * Fc) / max(4.0 * ndv * ndl, 0.001);
 
-            // Blinn-Phong parlama (porselen sır & şampanya altını)
-            vec3 H1 = normalize(L1 + V);
-            vec3 H3 = normalize(L3 + V);
-            float spec1 = pow(max(dot(N, H1), 0.0), uShininess);
-            float spec3 = pow(max(dot(N, H3), 0.0), uShininess * 0.7);
-            vec3 specTint = mix(vec3(1.0, 0.96, 0.94), vColor * 1.35, uMetallic);
-            vec3 specular = specTint * (spec1 * 0.95 + spec3 * 0.45) * uSpecStrength;
+              vec3 backDir = normalize(L1 + N * 0.45);
+              float sssTrans = pow(max(dot(V, -backDir), 0.0001), 2.8) * 0.75 + max(0.0, -dot(N, L1) * 0.4 + 0.35) * 0.35;
+              vec3 sssContrib = uSSSColor * albedo * sssTrans * sssAmount;
 
-            // Fresnel kenar ışığı (koyu kadife fonda keskin siluet)
-            float fresnel = pow(1.0 - max(dot(N, V), 0.0), 2.6);
-            vec3 rim = uRimColor * fresnel * uRimStrength;
+              Lo += (diff * wrapNdl + spec * ndl + vec3(ccSpec * ndl) + sssContrib * 0.35) * C1;
+            }
 
-            vec3 color = ambient + diffuse + sssGlow + specular + rim;
+            // Işık 2
+            {
+              vec3 H = normalize(V + L2);
+              float ndl = max(dot(N, L2), 0.0);
+              float ndh = max(dot(N, H), 0.0);
+              float vdh = max(dot(V, H), 0.0);
 
-            // Yumuşak filmik ton haritalama
-            color = color / (color + vec3(0.76));
-            color = pow(clamp(color, 0.0, 1.0), vec3(0.92));
+              float D = D_GGX(ndh, rough);
+              float G = G_Smith(ndv, ndl, rough);
+              vec3 F = F_Schlick(vdh, F0);
+              vec3 spec = (D * G * F) / max(4.0 * ndv * ndl, 0.001);
+              vec3 kD = (vec3(1.0) - F) * (1.0 - metal);
 
-            gl_FragColor = vec4(color, uAlpha);
-          }
-        `;
+              float wrapNdl = max((dot(N, L2) + 0.25) / 1.25, 0.0);
+              Lo += ((kD * albedo / PI) * wrapNdl + spec * ndl) * C2;
+            }
 
-        // Zemin gölgesi shader'ı
-        const shadowVs = `
-          attribute vec3 aPos;
-          attribute vec2 aUv;
-          uniform mat4 uProj;
-          uniform mat4 uView;
-          uniform mat4 uModel;
-          varying vec2 vUv;
-          void main() {
-            vUv = aUv;
-            gl_Position = uProj * uView * uModel * vec4(aPos, 1.0);
-          }
-        `;
+            // Işık 3
+            {
+              vec3 H = normalize(V + L3);
+              float ndl = max(dot(N, L3), 0.0);
+              float ndh = max(dot(N, H), 0.0);
+              float vdh = max(dot(V, H), 0.0);
 
-        const shadowFs = `
-          precision mediump float;
-          varying vec2 vUv;
-          void main() {
-            vec2 p = vUv * 2.0 - 1.0;
-            float d = length(p);
-            float alpha = smoothstep(1.0, 0.08, d) * 0.52;
-            gl_FragColor = vec4(0.05, 0.015, 0.03, alpha);
+              float D = D_GGX(ndh, rough);
+              float G = G_Smith(ndv, ndl, rough);
+              vec3 F = F_Schlick(vdh, F0);
+              vec3 spec = (D * G * F) / max(4.0 * ndv * ndl, 0.001);
+              vec3 kD = (vec3(1.0) - F) * (1.0 - metal);
+
+              vec3 backDir = normalize(L3 + N * 0.40);
+              float sssBack = pow(max(dot(V, -backDir), 0.0001), 2.2);
+              vec3 sssContrib = uSSSColor * albedo * (sssBack * 1.15 + 0.22) * sssAmount;
+
+              Lo += ((kD * albedo / PI) * ndl + spec * ndl + sssContrib * 0.48) * C3;
+            }
+
+            // Analitik IBL
+            vec3 R = reflect(-V, N);
+            vec3 envSpec = sampleStudioEnv(R, rough);
+            vec3 envDiff = sampleStudioEnv(N, 0.92);
+            float mn = clamp(1.0 - ndv, 0.0, 1.0); float mn2 = mn * mn; float mn5 = mn2 * mn2 * mn;
+            vec3 Fenv = F0 + (max(vec3(1.0 - rough), F0) - F0) * mn5;
+            vec3 kDenv = (1.0 - Fenv) * (1.0 - metal);
+
+            vec3 ambient = (kDenv * albedo * envDiff * 0.58 + envSpec * Fenv * (1.0 - rough * 0.45)) * vAO;
+
+            if (clearcoat > 0.01) {
+              vec3 envCC = sampleStudioEnv(R, uClearcoatRough);
+              float Fcc = 0.04 + 0.96 * mn5;
+              ambient += envCC * Fcc * clearcoat * 0.85 * vAO;
+            }
+
+            if (uSheen > 0.01) {
+              float sheenRim = pow(max(1.0 - ndv, 0.0001), 2.65);
+              // İnce film sedef/prizma yanardönerliği (açı değiştikçe zarif gökkuşağı parıltısı)
+              vec3 irid = 0.55 + 0.45 * cos(6.28318 * (ndv * 0.55 + vUv.x * 0.25 + vec3(0.0, 0.33, 0.67)));
+              vec3 sheenTint = mix(albedo * 1.38 + vec3(0.24), irid * 1.15 + vec3(0.18), 0.34);
+              ambient += sheenTint * sheenRim * uSheen * (0.45 + 0.55 * vAO);
+            }
+
+            vec3 color = ambient + Lo * (0.28 + 0.72 * vAO);
+
+            if (uMatType > 3.5 && uMatType < 4.5) {
+              float fres = pow(max(1.0 - ndv, 0.0001), 3.2);
+              vec3 envDrop = sampleStudioEnv(R, 0.03);
+              float ca = max(dot(-N, L1), 0.0); float ca2 = ca * ca;
+              float caustic = (ca2 * ca2) * 0.65;
+              color = envDrop * (0.45 + fres * 1.45) + vec3(1.0, 0.88, 0.94) * caustic + Lo * 0.6;
+              alpha = clamp(uAlpha + fres * 0.62 + caustic * 0.3, 0.22, 0.96);
+            }
+
+            color = acesToneMap(color * 1.04);
+            color = pow(max(color, vec3(0.0001)), vec3(1.0 / 2.2));
+
+            gl_FragColor = vec4(color, alpha);
           }
         `;
 
@@ -829,203 +1707,427 @@
           gl.shaderSource(sh, src);
           gl.compileShader(sh);
           if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
-            console.error(gl.getShaderInfoLog(sh));
+            console.error("Shader error:", gl.getShaderInfoLog(sh));
             return null;
           }
           return sh;
         }
 
-        function createProgram(vs, fs) {
-          const v = compile(gl.VERTEX_SHADER, vs);
-          const f = compile(gl.FRAGMENT_SHADER, fs);
-          if (!v || !f) return null;
-          const p = gl.createProgram();
-          gl.attachShader(p, v);
-          gl.attachShader(p, f);
-          gl.linkProgram(p);
-          if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
-            console.error(gl.getProgramInfoLog(p));
-            return null;
-          }
-          return p;
-        }
+        const vs = compile(gl.VERTEX_SHADER, vsSource);
+        const fs = compile(gl.FRAGMENT_SHADER, fsSource);
+        if (!vs || !fs) return null;
 
-        const prog = createProgram(vsSource, fsSource);
-        const shadowProg = createProgram(shadowVs, shadowFs);
-        if (!prog || !shadowProg) return null;
+        const prog = gl.createProgram();
+        gl.attachShader(prog, vs);
+        gl.attachShader(prog, fs);
+        gl.linkProgram(prog);
+        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+          console.error("Program link error:", gl.getProgramInfoLog(prog));
+          return null;
+        }
 
         const loc = {
           aPos: gl.getAttribLocation(prog, "aPos"),
           aNormal: gl.getAttribLocation(prog, "aNormal"),
+          aTangent: gl.getAttribLocation(prog, "aTangent"),
+          aUv: gl.getAttribLocation(prog, "aUv"),
           aColor: gl.getAttribLocation(prog, "aColor"),
+          aAO: gl.getAttribLocation(prog, "aAO"),
           uProj: gl.getUniformLocation(prog, "uProj"),
           uView: gl.getUniformLocation(prog, "uView"),
           uModel: gl.getUniformLocation(prog, "uModel"),
           uNormalMat: gl.getUniformLocation(prog, "uNormalMat"),
           uCamPos: gl.getUniformLocation(prog, "uCamPos"),
-          uShininess: gl.getUniformLocation(prog, "uShininess"),
-          uSpecStrength: gl.getUniformLocation(prog, "uSpecStrength"),
+          uTime: gl.getUniformLocation(prog, "uTime"),
+          uMatType: gl.getUniformLocation(prog, "uMatType"),
+          uRoughness: gl.getUniformLocation(prog, "uRoughness"),
           uMetallic: gl.getUniformLocation(prog, "uMetallic"),
+          uClearcoat: gl.getUniformLocation(prog, "uClearcoat"),
+          uClearcoatRough: gl.getUniformLocation(prog, "uClearcoatRough"),
           uSSS: gl.getUniformLocation(prog, "uSSS"),
-          uRimStrength: gl.getUniformLocation(prog, "uRimStrength"),
-          uRimColor: gl.getUniformLocation(prog, "uRimColor"),
-          uAlpha: gl.getUniformLocation(prog, "uAlpha")
+          uSSSColor: gl.getUniformLocation(prog, "uSSSColor"),
+          uSheen: gl.getUniformLocation(prog, "uSheen"),
+          uAlpha: gl.getUniformLocation(prog, "uAlpha"),
+          uTintBase: gl.getUniformLocation(prog, "uTintBase"),
+          uTintTip: gl.getUniformLocation(prog, "uTintTip"),
+          uTintMix: gl.getUniformLocation(prog, "uTintMix")
         };
 
-        const sLoc = {
-          aPos: gl.getAttribLocation(shadowProg, "aPos"),
-          aUv: gl.getAttribLocation(shadowProg, "aUv"),
-          uProj: gl.getUniformLocation(shadowProg, "uProj"),
-          uView: gl.getUniformLocation(shadowProg, "uView"),
-          uModel: gl.getUniformLocation(shadowProg, "uModel")
-        };
+        function uploadMesh(positions, uvs, colors, aos, indices) {
+          const nt = computeNormalsAndTangents(positions, uvs, indices);
 
-        function uploadMesh(positions, normals, colors, indices) {
           const posBuf = gl.createBuffer();
           gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
           gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(positions), gl.STATIC_DRAW);
 
           const normBuf = gl.createBuffer();
           gl.bindBuffer(gl.ARRAY_BUFFER, normBuf);
-          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(normals), gl.STATIC_DRAW);
+          gl.bufferData(gl.ARRAY_BUFFER, nt.normals, gl.STATIC_DRAW);
+
+          const tanBuf = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, tanBuf);
+          gl.bufferData(gl.ARRAY_BUFFER, nt.tangents, gl.STATIC_DRAW);
+
+          const uvBuf = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, uvBuf);
+          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(uvs), gl.STATIC_DRAW);
 
           const colBuf = gl.createBuffer();
           gl.bindBuffer(gl.ARRAY_BUFFER, colBuf);
           gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(colors), gl.STATIC_DRAW);
+
+          const aoBuf = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, aoBuf);
+          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(aos), gl.STATIC_DRAW);
 
           const idxBuf = gl.createBuffer();
           gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf);
           gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(indices), gl.STATIC_DRAW);
 
           return {
-            posBuf,
-            normBuf,
-            colBuf,
-            idxBuf,
+            posBuf, normBuf, tanBuf, uvBuf, colBuf, aoBuf, idxBuf,
             count: indices.length
           };
         }
 
-        /* ---------------------------------------------------------
-           GEOMETRİ 1: Şık, Dikey Yivli Porselen Vazo + Altın Şeritler
-           --------------------------------------------------------- */
-        function buildVaseMeshes() {
-          // Profil noktaları [y, radius, fluteAmount, materialTag]
-          // materialTag: 0 = fildişi porselen, 1 = şampanya altını, 2 = vazo içi koyu sır
+        /* ===================================================================
+           5. GEOMETRİ ÜRETİCİLERİ: İMPARATORLUK İŞLEMELİ VAZO + KABARIK ÇİÇEK
+           =================================================================== */
+
+        /* 5A. Koyu Saten Mermer-Gül Ağacı Stüdyo Masası */
+        function buildTableMesh() {
+          const rings = 28, segs = 96, maxR = 3.65;
+          const pos = [], uv = [], col = [], ao = [], idx = [];
+          for (let r = 0; r <= rings; r++) {
+            const rad = (r / rings) * maxR;
+            for (let s = 0; s <= segs; s++) {
+              const th = (s / segs) * Math.PI * 2;
+              const x = Math.cos(th) * rad, z = Math.sin(th) * rad;
+              pos.push(x, -1.86, z);
+              uv.push(x * 0.25 + 0.5, z * 0.25 + 0.5);
+              col.push(0.095, 0.048, 0.064);
+              ao.push(1.0);
+            }
+          }
+          const stride = segs + 1;
+          for (let r = 0; r < rings; r++) {
+            for (let s = 0; s < segs; s++) {
+              const a = r * stride + s, b = a + 1;
+              const c = (r + 1) * stride + s, d = c + 1;
+              idx.push(a, b, c, b, d, c);
+            }
+          }
+          return uploadMesh(pos, uv, col, ao, idx);
+        }
+
+        /* 5B. İmparatorluk İşlemeli Porselen Vazo + 3D Kabartma İnci Halkaları +
+               2 Adet Heykelsi Rokoko Altın Kulp + Su Menisküsü */
+        function buildImperialVaseMeshes() {
+          // [y, radius, fluteDepth, reliefBand, scallopRim, matTag]
+          // reliefBand: 0 = yok, 1 = alt gövde elmas-lotus kabartma, 2 = gövde barok madalyon kabartma
           const profile = [
-            [-1.78, 0.00, 0.0, 0],
-            [-1.78, 0.58, 0.0, 1],
-            [-1.72, 0.61, 0.0, 1],
-            [-1.67, 0.56, 0.0, 1],
-            [-1.63, 0.51, 0.0, 0],
-            [-1.52, 0.49, 0.15, 0],
-            [-1.34, 0.62, 0.55, 0],
-            [-1.12, 0.80, 0.90, 0],
-            [-0.86, 0.93, 1.00, 0],
-            [-0.58, 0.94, 1.00, 0],
-            [-0.32, 0.84, 0.85, 0],
-            [-0.08, 0.66, 0.45, 0],
-            [0.10,  0.50, 0.12, 0],
-            [0.21,  0.46, 0.0, 1],
-            [0.26,  0.47, 0.0, 1],
-            [0.30,  0.46, 0.0, 0],
-            [0.42,  0.52, 0.0, 0],
-            [0.53,  0.61, 0.0, 0],
-            [0.58,  0.65, 0.0, 1],
-            [0.62,  0.63, 0.0, 1],
-            [0.60,  0.57, 0.0, 1],
-            [0.46,  0.47, 0.0, 2],
-            [0.18,  0.38, 0.0, 2],
-            [-0.25, 0.36, 0.0, 2]
+            [-1.86, 0.00, 0.00, 0, 0.0, 0],
+            [-1.86, 0.62, 0.00, 0, 0.0, 1],
+            [-1.82, 0.67, 0.00, 0, 0.0, 1],
+            [-1.77, 0.66, 0.00, 0, 0.0, 1],
+            [-1.73, 0.60, 0.00, 0, 0.0, 1],
+            [-1.69, 0.55, 0.00, 0, 0.0, 0],
+            [-1.62, 0.51, 0.08, 0, 0.0, 0],
+            [-1.53, 0.54, 0.22, 1, 0.0, 0],
+            [-1.42, 0.62, 0.36, 1, 0.0, 0],
+            [-1.30, 0.72, 0.48, 1, 0.0, 0],
+            [-1.18, 0.82, 0.56, 1, 0.0, 0],
+            [-1.08, 0.89, 0.25, 0, 0.0, 1], // Altın bel kuşağı alt çizgisi
+            [-1.04, 0.92, 0.00, 0, 0.0, 1],
+            [-1.00, 0.94, 0.00, 0, 0.0, 0],
+            [-0.86, 0.99, 0.16, 2, 0.0, 0],
+            [-0.70, 1.02, 0.22, 2, 0.0, 0],
+            [-0.54, 1.00, 0.22, 2, 0.0, 0],
+            [-0.38, 0.94, 0.16, 2, 0.0, 0],
+            [-0.25, 0.85, 0.00, 0, 0.0, 0],
+            [-0.21, 0.83, 0.00, 0, 0.0, 1], // Altın omuz kuşağı
+            [-0.17, 0.79, 0.00, 0, 0.0, 1],
+            [-0.12, 0.72, 0.30, 0, 0.0, 0],
+            [-0.02, 0.61, 0.46, 0, 0.0, 0],
+            [0.09,  0.53, 0.36, 0, 0.0, 0],
+            [0.18,  0.49, 0.08, 0, 0.0, 0],
+            [0.22,  0.51, 0.00, 0, 0.0, 1], // Altın boyun bileziği
+            [0.25,  0.54, 0.00, 0, 0.0, 1],
+            [0.28,  0.51, 0.00, 0, 0.0, 1],
+            [0.32,  0.49, 0.00, 0, 0.0, 0],
+            [0.41,  0.54, 0.00, 0, 0.18, 0],
+            [0.50,  0.61, 0.00, 0, 0.52, 0],
+            [0.58,  0.68, 0.00, 0, 0.88, 0],
+            [0.62,  0.71, 0.00, 0, 1.00, 1], // Taçlı altın ağız kenarı
+            [0.65,  0.69, 0.00, 0, 1.00, 1],
+            [0.63,  0.63, 0.00, 0, 0.90, 1],
+            [0.54,  0.55, 0.00, 0, 0.45, 2],
+            [0.36,  0.45, 0.00, 0, 0.00, 2],
+            [0.08,  0.40, 0.00, 0, 0.00, 2],
+            [-0.32, 0.38, 0.00, 0, 0.00, 2]
           ];
 
-          const radialSegs = 84;
-          const fluteCount = 28;
+          const radialSegs = 152;
+          const fluteCount = 36;
+          const scallopCount = 12;
 
-          function buildSubMesh(targetTag) {
-            const pos = [];
-            const col = [];
-            const idx = [];
-
-            const ivoryTop = [0.99, 0.95, 0.91];
-            const ivoryMid = [0.95, 0.88, 0.84];
-            const ivoryBot = [0.86, 0.76, 0.73];
-            const goldBright = [0.94, 0.79, 0.46];
-            const goldDeep = [0.76, 0.58, 0.28];
-            const innerDark = [0.22, 0.14, 0.17];
+          function buildLathePart(targetTag) {
+            const pos = [], uv = [], col = [], ao = [], idx = [];
+            const ivoryHi = [0.99, 0.96, 0.92];
+            const ivoryMid = [0.95, 0.90, 0.86];
+            const ivoryLo = [0.88, 0.80, 0.77];
+            const goldHi = [0.98, 0.85, 0.52];
+            const goldLo = [0.76, 0.56, 0.25];
+            const innerCol = [0.13, 0.07, 0.09];
 
             for (let i = 0; i < profile.length - 1; i++) {
               const p0 = profile[i];
               const p1 = profile[i + 1];
-              const tag = (p0[3] === targetTag || p1[3] === targetTag) &&
-                          (p0[3] === targetTag && p1[3] === targetTag || (targetTag === 1 && (p0[3] === 1 || p1[3] === 1)));
-              if (!tag) continue;
+              const match = (targetTag === 1)
+                ? (p0[5] === 1 || p1[5] === 1)
+                : (p0[5] === targetTag && p1[5] === targetTag);
+              if (!match) continue;
 
               const baseVert = pos.length / 3;
-              const ringPts = [p0, p1];
+              const pair = [p0, p1];
 
               for (let r = 0; r < 2; r++) {
-                const py = ringPts[r][0];
-                const pr = ringPts[r][1];
-                const fl = ringPts[r][2];
-                const hNorm = clamp((py + 1.78) / 2.4, 0, 1);
+                const pyBase = pair[r][0];
+                const pr = pair[r][1];
+                const fl = pair[r][2];
+                const rel = pair[r][3];
+                const sc = pair[r][4];
+                const hNorm = clamp((pyBase + 1.86) / 2.51, 0, 1);
 
                 for (let s = 0; s <= radialSegs; s++) {
-                  const theta = (s / radialSegs) * Math.PI * 2;
+                  const uFrac = s / radialSegs;
+                  const theta = uFrac * Math.PI * 2;
                   const fluteWave = Math.cos(theta * fluteCount);
-                  const rad = pr * (1.0 + fl * 0.036 * fluteWave);
-                  pos.push(Math.cos(theta) * rad, py, Math.sin(theta) * rad);
+                  const fluteShape = Math.sign(fluteWave) * Math.pow(Math.abs(fluteWave), 0.78);
+
+                  // 3D geometrik kabartma (elmas kafes & 8'li madalyon kabartması)
+                  let reliefDisp = 0.0;
+                  if (rel === 1) {
+                    const diamond = Math.cos(theta * 18.0 + pyBase * 18.0) * Math.cos(theta * 18.0 - pyBase * 18.0);
+                    reliefDisp = 0.018 * Math.max(0, diamond);
+                  } else if (rel === 2) {
+                    const medBump = Math.pow(0.5 + 0.5 * Math.cos(theta * 8.0), 3.0) * Math.sin(clamp((pyBase + 0.96) / 0.62, 0, 1) * Math.PI);
+                    reliefDisp = 0.022 * medBump;
+                  }
+
+                  const scallopY = sc * 0.028 * Math.cos(theta * scallopCount);
+                  const rad = pr * (1.0 + fl * 0.026 * fluteShape + sc * 0.018 * Math.cos(theta * scallopCount)) + reliefDisp;
+
+                  pos.push(Math.cos(theta) * rad, pyBase + scallopY, Math.sin(theta) * rad);
+                  uv.push(uFrac, hNorm);
 
                   let c;
+                  let vAO = 1.0;
                   if (targetTag === 1) {
-                    c = mixColor(goldDeep, goldBright, 0.55 + 0.35 * Math.sin(theta * 2 + py * 3));
+                    c = mixColor(goldLo, goldHi, 0.55 + 0.35 * Math.sin(theta * 4.0 + pyBase * 5.0));
+                    vAO = 0.94 + 0.06 * hNorm;
                   } else if (targetTag === 2) {
-                    c = innerDark;
+                    c = innerCol;
+                    vAO = 0.35 + 0.45 * smoothstep(-0.32, 0.56, pyBase);
                   } else {
-                    const baseIvory = hNorm > 0.5
-                      ? mixColor(ivoryMid, ivoryTop, (hNorm - 0.5) * 2)
-                      : mixColor(ivoryBot, ivoryMid, hNorm * 2);
-                    // Yiv oluklarında ince sıcak gölge
-                    const groove = 1.0 - fl * 0.045 * (0.5 - 0.5 * fluteWave);
-                    c = [baseIvory[0] * groove, baseIvory[1] * groove, baseIvory[2] * groove];
+                    c = hNorm > 0.52
+                      ? mixColor(ivoryMid, ivoryHi, (hNorm - 0.52) / 0.48)
+                      : mixColor(ivoryLo, ivoryMid, hNorm / 0.52);
+                    vAO = 1.0 - fl * 0.13 * (0.5 - 0.5 * fluteShape);
+                    vAO *= (0.84 + 0.16 * smoothstep(0.0, 0.18, hNorm));
                   }
                   col.push(c[0], c[1], c[2]);
+                  ao.push(vAO);
                 }
               }
 
               const stride = radialSegs + 1;
               for (let s = 0; s < radialSegs; s++) {
-                const a = baseVert + s;
-                const b = baseVert + s + 1;
-                const c = baseVert + stride + s;
-                const d = baseVert + stride + s + 1;
+                const a = baseVert + s, b = a + 1;
+                const c = baseVert + stride + s, d = c + 1;
                 idx.push(a, c, b, b, c, d);
               }
             }
+            return uploadMesh(pos, uv, col, ao, idx);
+          }
 
-            const norms = computeNormals(pos, idx);
-            return uploadMesh(pos, norms, col, idx);
+          // 3D Heykelsi Rokoko Altın Kulplar + 3 Sıra Kabartma Altın İnci Halkaları (Tek Altın Süs Mesh'i)
+          function buildGoldOrnamentsMesh() {
+            const pos = [], uv = [], col = [], ao = [], idx = [];
+            const gHi = [0.99, 0.87, 0.54];
+            const gLo = [0.74, 0.54, 0.24];
+
+            function addPearl(cx, cy, cz, rad) {
+              const rings = 5, segs = 7;
+              const base = pos.length / 3;
+              for (let r = 0; r <= rings; r++) {
+                const phi = (r / rings) * Math.PI;
+                const sp = Math.sin(phi), cp = Math.cos(phi);
+                const c = mixColor(gLo, gHi, 0.35 + 0.65 * (1.0 - r / rings));
+                for (let s = 0; s <= segs; s++) {
+                  const th = (s / segs) * Math.PI * 2;
+                  pos.push(cx + Math.cos(th) * sp * rad, cy + cp * rad, cz + Math.sin(th) * sp * rad);
+                  uv.push(s / segs, r / rings);
+                  col.push(c[0], c[1], c[2]);
+                  ao.push(0.86 + 0.14 * (1.0 - r / rings));
+                }
+              }
+              const stride = segs + 1;
+              for (let r = 0; r < rings; r++) {
+                for (let s = 0; s < segs; s++) {
+                  const a = base + r * stride + s, b = a + 1;
+                  const c = base + (r + 1) * stride + s, d = c + 1;
+                  idx.push(a, c, b, b, c, d);
+                }
+              }
+            }
+
+            // 1. Boyun, omuz ve kaide etrafında 3D kabartma altın inci sıraları
+            const pearlRings = [
+              { y: 0.25,  r: 0.545, count: 36, size: 0.024 },
+              { y: -0.19, r: 0.822, count: 48, size: 0.025 },
+              { y: -1.04, r: 0.935, count: 52, size: 0.024 },
+              { y: -1.78, r: 0.668, count: 42, size: 0.024 }
+            ];
+            for (let ri = 0; ri < pearlRings.length; ri++) {
+              const pr = pearlRings[ri];
+              for (let k = 0; k < pr.count; k++) {
+                const a = (k / pr.count) * Math.PI * 2;
+                addPearl(Math.cos(a) * pr.r, pr.y, Math.sin(a) * pr.r, pr.size);
+              }
+            }
+
+            // 2. İki yanda S-kıvrımlı heykelsi Rokoko altın kulplar (+X ve -X)
+            function evalCubic(pts, t) {
+              const u = 1 - t;
+              const u2 = u * u, u3 = u2 * u;
+              const t2 = t * t, t3 = t2 * t;
+              return [
+                u3 * pts[0][0] + 3 * u2 * t * pts[1][0] + 3 * u * t2 * pts[2][0] + t3 * pts[3][0],
+                u3 * pts[0][1] + 3 * u2 * t * pts[1][1] + 3 * u * t2 * pts[2][1] + t3 * pts[3][1],
+                u3 * pts[0][2] + 3 * u2 * t * pts[1][2] + 3 * u * t2 * pts[2][2] + t3 * pts[3][2]
+              ];
+            }
+
+            function addHandleRibbon(signX) {
+              // Üst kıvrım (boyundan dışarı doğru zarif kuğu boynu)
+              const upperCurve = [
+                [signX * 0.49, 0.26, 0.0],
+                [signX * 1.18, 0.42, 0.0],
+                [signX * 1.38, -0.04, 0.0],
+                [signX * 1.16, -0.44, 0.0]
+              ];
+              // Alt kıvrım (gövdeye sarılan akantus volütü)
+              const lowerCurve = [
+                [signX * 1.16, -0.44, 0.0],
+                [signX * 0.96, -0.78, 0.0],
+                [signX * 1.16, -1.04, 0.0],
+                [signX * 0.90, -0.96, 0.0]
+              ];
+
+              const curves = [upperCurve, lowerCurve];
+              const segs = 26, sides = 12;
+
+              for (let ci = 0; ci < curves.length; ci++) {
+                const cPts = curves[ci];
+                const base = pos.length / 3;
+                for (let i = 0; i <= segs; i++) {
+                  const t = i / segs;
+                  const p = evalCubic(cPts, t);
+                  const pN = evalCubic(cPts, Math.min(1, t + 0.015));
+                  const pP = evalCubic(cPts, Math.max(0, t - 0.015));
+                  let tx = pN[0] - pP[0], ty = pN[1] - pP[1];
+                  const tl = Math.hypot(tx, ty) || 1;
+                  tx /= tl; ty /= tl;
+                  // XY düzleminde normal vektör
+                  const nx = -ty * signX, ny = tx * signX;
+
+                  // Kulp kalınlığı üst kemerde dolgun, uçlarda zarifçe incelir + ince yivli profil
+                  const globalT = ci === 0 ? t * 0.5 : 0.5 + t * 0.5;
+                  const thickness = 0.056 * (0.58 + 0.48 * Math.sin(globalT * Math.PI)) * (1.0 + 0.14 * Math.sin(globalT * Math.PI * 6.0));
+                  const c = mixColor(gLo, gHi, 0.55 + 0.35 * Math.sin(globalT * Math.PI));
+
+                  for (let s = 0; s <= sides; s++) {
+                    const a = (s / sides) * Math.PI * 2;
+                    const ca = Math.cos(a), sa = Math.sin(a);
+                    const ridge = 1.0 + 0.14 * Math.cos(a * 4.0);
+                    const rx = thickness * ridge * 0.85;
+                    const rz = thickness * ridge * 1.18;
+                    pos.push(
+                      p[0] + nx * ca * rx,
+                      p[1] + ny * ca * rx,
+                      p[2] + sa * rz
+                    );
+                    uv.push(s / sides, globalT * 3.0);
+                    col.push(c[0], c[1], c[2]);
+                    ao.push(0.84 + 0.16 * (0.5 + 0.5 * sa));
+                  }
+                }
+                const stride = sides + 1;
+                for (let i = 0; i < segs; i++) {
+                  for (let s = 0; s < sides; s++) {
+                    const a = base + i * stride + s, b = a + 1;
+                    const c = base + (i + 1) * stride + s, d = c + 1;
+                    idx.push(a, c, b, b, c, d);
+                  }
+                }
+              }
+
+              // Kulp tepe ve kıvrım süs boncukları
+              addPearl(signX * 1.06, 0.32, 0.0, 0.052);
+              addPearl(signX * 1.24, -0.10, 0.0, 0.044);
+              addPearl(signX * 1.04, -0.92, 0.0, 0.048);
+              addPearl(signX * 0.54, 0.26, 0.0, 0.056);
+            }
+
+            addHandleRibbon(1);
+            addHandleRibbon(-1);
+
+            return uploadMesh(pos, uv, col, ao, idx);
+          }
+
+          function buildWaterDisk() {
+            const rings = 8, segs = 48, maxR = 0.45;
+            const pos = [], uv = [], col = [], ao = [], idx = [];
+            for (let r = 0; r <= rings; r++) {
+              const rf = r / rings;
+              const rad = rf * maxR;
+              const meniscusY = 0.35 + Math.pow(rf, 4.0) * 0.026;
+              for (let s = 0; s <= segs; s++) {
+                const th = (s / segs) * Math.PI * 2;
+                pos.push(Math.cos(th) * rad, meniscusY, Math.sin(th) * rad);
+                uv.push(Math.cos(th) * rf * 0.5 + 0.5, Math.sin(th) * rf * 0.5 + 0.5);
+                col.push(0.76, 0.88, 0.86);
+                ao.push(0.85 + 0.15 * rf);
+              }
+            }
+            const stride = segs + 1;
+            for (let r = 0; r < rings; r++) {
+              for (let s = 0; s < segs; s++) {
+                const a = r * stride + s, b = a + 1;
+                const c = (r + 1) * stride + s, d = c + 1;
+                idx.push(a, b, c, b, d, c);
+              }
+            }
+            return uploadMesh(pos, uv, col, ao, idx);
           }
 
           return {
-            body: buildSubMesh(0),
-            gold: buildSubMesh(1),
-            inner: buildSubMesh(2)
+            body: buildLathePart(0),
+            gold: buildLathePart(1),
+            inner: buildLathePart(2),
+            ornaments: buildGoldOrnamentsMesh(),
+            water: buildWaterDisk()
           };
         }
 
-        /* ---------------------------------------------------------
-           GEOMETRİ 2: Kavisli Sap (3D Tüp)
-           --------------------------------------------------------- */
-        function buildStemMesh(ctrlPts, rStart, rEnd) {
-          const segs = 22;
-          const sides = 10;
-          const pos = [];
-          const col = [];
-          const idx = [];
-
-          const cBot = [0.14, 0.33, 0.19];
-          const cTop = [0.28, 0.54, 0.31];
+        /* 5C. Kavisli Dikenli Gül Sapı */
+        function buildStemWithThorns(ctrlPts, rStart, rEnd, thornCount) {
+          const segs = 34, sides = 14;
+          const pos = [], uv = [], col = [], ao = [], idx = [];
+          const cBot = [0.11, 0.28, 0.15];
+          const cTop = [0.24, 0.49, 0.25];
+          const cThorn = [0.36, 0.21, 0.20];
 
           function evalBezier(t) {
             const u = 1 - t;
@@ -1037,19 +2139,14 @@
             ];
           }
 
-          for (let i = 0; i <= segs; i++) {
-            const t = i / segs;
+          function getFrame(t) {
             const p = evalBezier(t);
-            const pNext = evalBezier(Math.min(1, t + 0.02));
-            const pPrev = evalBezier(Math.max(0, t - 0.02));
-
-            let tx = pNext[0] - pPrev[0];
-            let ty = pNext[1] - pPrev[1];
-            let tz = pNext[2] - pPrev[2];
+            const pN = evalBezier(Math.min(1, t + 0.015));
+            const pP = evalBezier(Math.max(0, t - 0.015));
+            let tx = pN[0] - pP[0], ty = pN[1] - pP[1], tz = pN[2] - pP[2];
             const tl = Math.hypot(tx, ty, tz) || 1;
             tx /= tl; ty /= tl; tz /= tl;
 
-            // Dik taban vektörleri
             let ux = 0, uy = 0, uz = 1;
             if (Math.abs(tz) > 0.9) { ux = 1; uz = 0; }
             let bx = ty * uz - tz * uy;
@@ -1058,457 +2155,660 @@
             const bl = Math.hypot(bx, by, bz) || 1;
             bx /= bl; by /= bl; bz /= bl;
 
-            const nx = by * tz - bz * ty;
-            const ny = bz * tx - bx * tz;
-            const nz = bx * ty - by * tx;
+            return {
+              p,
+              tVec: [tx, ty, tz],
+              bVec: [bx, by, bz],
+              nVec: [by * tz - bz * ty, bz * tx - bx * tz, bx * ty - by * tx]
+            };
+          }
 
-            const r = lerp(rStart, rEnd, t);
+          for (let i = 0; i <= segs; i++) {
+            const t = i / segs;
+            const fr = getFrame(t);
+            const receptacleBulge = Math.pow(smoothstep(0.86, 1.0, t), 1.4) * rEnd * 1.5;
+            const r = lerp(rStart, rEnd, t) + receptacleBulge;
             const c = mixColor(cBot, cTop, t);
 
             for (let s = 0; s <= sides; s++) {
               const a = (s / sides) * Math.PI * 2;
               const ca = Math.cos(a), sa = Math.sin(a);
+              const rib = 1.0 + 0.03 * Math.cos(a * 5.0);
               pos.push(
-                p[0] + (bx * ca + nx * sa) * r,
-                p[1] + (by * ca + ny * sa) * r,
-                p[2] + (bz * ca + nz * sa) * r
+                fr.p[0] + (fr.bVec[0] * ca + fr.nVec[0] * sa) * r * rib,
+                fr.p[1] + (fr.bVec[1] * ca + fr.nVec[1] * sa) * r * rib,
+                fr.p[2] + (fr.bVec[2] * ca + fr.nVec[2] * sa) * r * rib
               );
+              uv.push(s / sides, t * 4.0);
               col.push(c[0], c[1], c[2]);
+              ao.push(0.75 + 0.25 * smoothstep(0.0, 0.3, t));
             }
           }
 
           const stride = sides + 1;
           for (let i = 0; i < segs; i++) {
             for (let s = 0; s < sides; s++) {
-              const a = i * stride + s;
-              const b = a + 1;
-              const c = (i + 1) * stride + s;
-              const d = c + 1;
+              const a = i * stride + s, b = a + 1;
+              const c = (i + 1) * stride + s, d = c + 1;
               idx.push(a, c, b, b, c, d);
             }
           }
 
-          const norms = computeNormals(pos, idx);
-          return uploadMesh(pos, norms, col, idx);
+          for (let k = 0; k < thornCount; k++) {
+            const t = 0.34 + (k / Math.max(1, thornCount)) * 0.44;
+            const fr = getFrame(t);
+            const ang = k * 2.39996 + 0.7;
+            const dirX = fr.bVec[0] * Math.cos(ang) + fr.nVec[0] * Math.sin(ang);
+            const dirY = fr.bVec[1] * Math.cos(ang) + fr.nVec[1] * Math.sin(ang);
+            const dirZ = fr.bVec[2] * Math.cos(ang) + fr.nVec[2] * Math.sin(ang);
+
+            const radStem = lerp(rStart, rEnd, t);
+            const basePt = [
+              fr.p[0] + dirX * radStem * 0.85,
+              fr.p[1] + dirY * radStem * 0.85,
+              fr.p[2] + dirZ * radStem * 0.85
+            ];
+            const tipPt = [
+              fr.p[0] + dirX * (radStem + 0.085) - fr.tVec[0] * 0.04,
+              fr.p[1] + dirY * (radStem + 0.085) - fr.tVec[1] * 0.04,
+              fr.p[2] + dirZ * (radStem + 0.085) - fr.tVec[2] * 0.04
+            ];
+
+            const perpX = -fr.bVec[0] * Math.sin(ang) + fr.nVec[0] * Math.cos(ang);
+            const perpY = -fr.bVec[1] * Math.sin(ang) + fr.nVec[1] * Math.cos(ang);
+            const perpZ = -fr.bVec[2] * Math.sin(ang) + fr.nVec[2] * Math.cos(ang);
+
+            const bIdx = pos.length / 3;
+            const ringR = 0.022;
+            const ringPts = [
+              [basePt[0] + fr.tVec[0] * 0.042, basePt[1] + fr.tVec[1] * 0.042, basePt[2] + fr.tVec[2] * 0.042],
+              [basePt[0] + perpX * ringR,      basePt[1] + perpY * ringR,      basePt[2] + perpZ * ringR],
+              [basePt[0] - fr.tVec[0] * 0.036, basePt[1] - fr.tVec[1] * 0.036, basePt[2] - fr.tVec[2] * 0.036],
+              [basePt[0] - perpX * ringR,      basePt[1] - perpY * ringR,      basePt[2] - perpZ * ringR],
+              tipPt
+            ];
+            for (let m = 0; m < 5; m++) {
+              pos.push(ringPts[m][0], ringPts[m][1], ringPts[m][2]);
+              uv.push(m * 0.25, m === 4 ? 1.0 : 0.0);
+              const cc = m === 4 ? cThorn : mixColor(cTop, cThorn, 0.45);
+              col.push(cc[0], cc[1], cc[2]);
+              ao.push(m === 4 ? 1.0 : 0.82);
+            }
+            idx.push(
+              bIdx + 0, bIdx + 1, bIdx + 4,
+              bIdx + 1, bIdx + 2, bIdx + 4,
+              bIdx + 2, bIdx + 3, bIdx + 4,
+              bIdx + 3, bIdx + 0, bIdx + 4
+            );
+          }
+
+          return uploadMesh(pos, uv, col, ao, idx);
         }
 
-        /* ---------------------------------------------------------
-           GEOMETRİ 3: Damarlı Geniş Yeşil Yaprak
-           --------------------------------------------------------- */
-        function buildLeafMesh() {
-          const uSegs = 14;
-          const vSegs = 10;
-          const pos = [];
-          const col = [];
-          const idx = [];
+        /* 5D. Gerçek Dişli Kenarlı Gül Yaprağı */
+        function evalLeafPoint(u, v, scaleW, scaleL) {
+          const toothFreq = 16.0;
+          const toothWave = Math.pow(0.5 + 0.5 * Math.sin(u * Math.PI * toothFreq), 1.4);
+          const serration = 1.0 + 0.075 * toothWave * smoothstep(0.10, 0.26, u) * (1.0 - smoothstep(0.84, 0.99, u));
+          const baseWidth = Math.sin(Math.pow(u, 0.76) * Math.PI) * scaleW * serration;
+          const x = v * baseWidth;
+          const archY = Math.sin(u * Math.PI * 0.64) * 0.24 - u * u * 0.26;
+          const midribV = Math.abs(v) * 0.088 * Math.sin(u * Math.PI);
+          const edgeCurl = -Math.pow(Math.abs(v), 3.0) * 0.04 * Math.sin(u * Math.PI);
+          const undulate = Math.sin(u * 9.0 + v * 2.5) * 0.012 * Math.abs(v);
+          return [x, archY + midribV + edgeCurl + undulate, u * scaleL];
+        }
 
-          const cBase = [0.13, 0.34, 0.19];
-          const cMid = [0.22, 0.50, 0.28];
-          const cTip = [0.36, 0.64, 0.36];
-          const cVein = [0.44, 0.72, 0.42];
+        function buildSerratedLeafMesh(scaleW, scaleL, tintShift) {
+          const uSegs = 24, vSegs = 14;
+          const pos = [], uv = [], col = [], ao = [], idx = [];
+          const cBase = [0.09 + tintShift * 0.02, 0.25 + tintShift * 0.04, 0.13];
+          const cMid  = [0.16 + tintShift * 0.03, 0.40 + tintShift * 0.05, 0.20];
+          const cTip  = [0.28 + tintShift * 0.03, 0.54 + tintShift * 0.04, 0.26];
+          const cEdgeRed = [0.48, 0.20, 0.25];
 
           for (let iu = 0; iu <= uSegs; iu++) {
-            const u = iu / uSegs; // 0: sap dibi, 1: yaprak ucu
-            const width = Math.sin(Math.pow(u, 0.78) * Math.PI) * 0.46;
-            const archY = Math.sin(u * Math.PI * 0.62) * 0.26 - u * u * 0.22;
-            const zLen = u * 1.38;
-
+            const u = iu / uSegs;
             for (let iv = 0; iv <= vSegs; iv++) {
-              const v = (iv / vSegs) * 2 - 1; // -1..1
-              const x = v * width;
-              // Ortada V şeklinde damar kırımı + kenarda doğal dalga
-              const midrib = Math.abs(v) * 0.085 * Math.sin(u * Math.PI);
-              const wave = Math.sin(u * 10.0) * 0.014 * Math.abs(v);
-              const y = archY + midrib + wave;
-              const z = zLen;
-
-              pos.push(x, y, z);
+              const vFrac = iv / vSegs;
+              const v = vFrac * 2 - 1;
+              const pt = evalLeafPoint(u, v, scaleW, scaleL);
+              pos.push(pt[0], pt[1], pt[2]);
+              uv.push(u, vFrac);
 
               let c = u < 0.55
                 ? mixColor(cBase, cMid, u / 0.55)
                 : mixColor(cMid, cTip, (u - 0.55) / 0.45);
-              if (Math.abs(v) < 0.12) {
-                c = mixColor(c, cVein, (1 - Math.abs(v) / 0.12) * 0.55);
-              }
+              c = mixColor(c, cEdgeRed, smoothstep(0.86, 1.0, Math.abs(v)) * 0.26);
               col.push(c[0], c[1], c[2]);
+
+              const grooveAO = 0.84 + 0.16 * smoothstep(0.0, 0.35, Math.abs(v));
+              ao.push(grooveAO * (0.76 + 0.24 * smoothstep(0.0, 0.28, u)));
             }
           }
 
           const stride = vSegs + 1;
           for (let iu = 0; iu < uSegs; iu++) {
             for (let iv = 0; iv < vSegs; iv++) {
-              const a = iu * stride + iv;
-              const b = a + 1;
-              const c = (iu + 1) * stride + iv;
-              const d = c + 1;
+              const a = iu * stride + iv, b = a + 1;
+              const c = (iu + 1) * stride + iv, d = c + 1;
               idx.push(a, c, b, b, c, d);
             }
           }
-
-          const norms = computeNormals(pos, idx);
-          return uploadMesh(pos, norms, col, idx);
+          return uploadMesh(pos, uv, col, ao, idx);
         }
 
-        /* ---------------------------------------------------------
-           GEOMETRİ 4: Canlı Pembe Kıvrımlı Taç Yaprak
-           --------------------------------------------------------- */
-        function buildPetalMesh(opts) {
-          const uSegs = 14;
-          const vSegs = 12;
-          const pos = [];
-          const col = [];
-          const idx = [];
+        /* 5E. Ultra Kabarık, Fırfırlı & Derin Çanaklı Taç Yaprak Üreticisi */
+        function evalPetalPoint(u, v, opts) {
+          const av = Math.abs(v);
+          const wProfile = Math.pow(Math.sin(Math.pow(u, 0.62) * Math.PI), 0.70);
+          const shoulder = 1.0 + 0.16 * Math.sin(u * Math.PI) * (1.0 - u * 0.35);
+          const halfW = opts.width * (0.10 * (1 - u) + 0.90 * wProfile * shoulder);
 
-          const len = opts.length;
-          const maxW = opts.width;
-          const cup = opts.cup;
-          const tipCurl = opts.tipCurl;
-          const ruffle = opts.ruffle;
+          const asym = opts.asymmetry * Math.sin(u * Math.PI) * (v * v * 0.36 + v * 0.18);
+          const x = v * halfW + asym;
+
+          // Üst kenarda çok dalgalı şakayık/bahçe gülü fırfırı + kalp girintisi
+          const notch = Math.pow(u, 3.0) * Math.exp(-av * av * 4.2) * opts.notch * opts.length;
+          const rimWaveY = Math.pow(u, 2.0) * (Math.sin(v * Math.PI * 3.4 + opts.seed) * 0.024 + Math.cos(v * Math.PI * 6.0 - opts.seed) * 0.010) * opts.length;
+          const y = u * opts.length - notch + rimWaveY;
+
+          // Derin kabarık çanak hacmi + ipeksi geriye kıvrılan dudak + çoklu fırfır dalgası
+          const cupZ = -(1.0 - v * v) * Math.sin(Math.pow(u, 0.82) * Math.PI) * opts.cup;
+          const tipReflex = Math.pow(Math.max(0, u - 0.45) / 0.55, 2.15) * opts.tipCurl * (0.56 + 0.44 * (1.0 - av * av * 0.38));
+          const cornerRoll = Math.pow(Math.max(0, u - 0.54) / 0.46, 1.85) * Math.pow(av, 2.0) * opts.cornerRoll;
+          const ruffleZ = Math.pow(u, 1.8) * (Math.sin(v * Math.PI * 3.2 + opts.seed * 1.7) + 0.45 * Math.cos(v * Math.PI * 6.2 + opts.seed)) * opts.ruffle;
+
+          return [x, y, cupZ + tipReflex + cornerRoll + ruffleZ];
+        }
+
+        function buildUltraPetalMesh(opts) {
+          const uSegs = opts.uSegs || 22;
+          const vSegs = opts.vSegs || 18;
+          const pos = [], uv = [], col = [], ao = [], idx = [];
 
           for (let iu = 0; iu <= uSegs; iu++) {
-            const u = iu / uSegs; // 0: taban, 1: uç
-            // Şakayık/gül yaprağı formu: altta zarif dar, üstte dolgun yuvarlak
-            const wProfile = Math.pow(Math.sin(Math.pow(u, 0.68) * Math.PI), 0.78);
-            const halfW = maxW * (0.14 * (1 - u) + 0.86 * wProfile);
-
+            const u = iu / uSegs;
             for (let iv = 0; iv <= vSegs; iv++) {
-              const v = (iv / vSegs) * 2 - 1; // -1..1
+              const vFrac = iv / vSegs;
+              const v = vFrac * 2 - 1;
               const av = Math.abs(v);
+              const pt = evalPetalPoint(u, v, opts);
 
-              // Üst kenarda hafif kalp/şakayık girintisi ve zarif dalga
-              const notch = Math.pow(u, 3.0) * (1.0 - av * av) * 0.055 * len;
-              const edgeRuffle = Math.pow(u, 1.8) * Math.sin(v * Math.PI * 2.5) * ruffle;
+              pos.push(pt[0], pt[1], pt[2]);
+              uv.push(u, vFrac);
 
-              const x = v * halfW;
-              const y = u * len - notch;
-
-              // Çanak biçimli hacim + uçtan dışa doğru ipeksi kıvrılma
-              const cupZ = (1.0 - v * v) * Math.sin(u * Math.PI) * cup;
-              const curlZ = Math.pow(Math.max(0, u - 0.52) / 0.48, 2.1) * tipCurl;
-              const z = cupZ + curlZ + edgeRuffle;
-
-              pos.push(x, y, z);
-
-              // Zengin canlı pembe geçişi (fuşya-gül -> canlı pembe -> ipeksi sakura ucu)
               let c;
-              if (u < 0.42) {
-                c = mixColor(opts.colBase, opts.colMid, u / 0.42);
+              if (u < 0.12) {
+                c = mixColor(opts.colClaw, opts.colBase, u / 0.12);
+              } else if (u < 0.48) {
+                c = mixColor(opts.colBase, opts.colMid, (u - 0.12) / 0.36);
               } else {
-                c = mixColor(opts.colMid, opts.colTip, (u - 0.42) / 0.58);
+                c = mixColor(opts.colMid, opts.colTip, (u - 0.48) / 0.52);
               }
-              // Kenarlarda hafif inci pembesi ışıma
-              const edgeHighlight = Math.pow(av, 2.2) * Math.pow(u, 0.8) * 0.24;
-              c = mixColor(c, [1.0, 0.86, 0.93], edgeHighlight);
+              const marginGlow = Math.pow(av, 2.3) * smoothstep(0.24, 0.95, u) * 0.25;
+              c = mixColor(c, [1.0, 0.88, 0.94], marginGlow);
 
               col.push(c[0], c[1], c[2]);
+
+              const depthAO = lerp(opts.baseAO, 1.0, smoothstep(0.0, 0.58, u));
+              const cupAO = 1.0 - (1.0 - av * av) * 0.13 * (1.0 - u);
+              ao.push(depthAO * cupAO);
             }
           }
 
           const stride = vSegs + 1;
           for (let iu = 0; iu < uSegs; iu++) {
             for (let iv = 0; iv < vSegs; iv++) {
-              const a = iu * stride + iv;
-              const b = a + 1;
-              const c = (iu + 1) * stride + iv;
-              const d = c + 1;
+              const a = iu * stride + iv, b = a + 1;
+              const c = (iu + 1) * stride + iv, d = c + 1;
               idx.push(a, c, b, b, c, d);
             }
           }
 
-          const norms = computeNormals(pos, idx);
-          return uploadMesh(pos, norms, col, idx);
+          return { mesh: uploadMesh(pos, uv, col, ao, idx), opts: opts };
         }
 
-        /* ---------------------------------------------------------
-           GEOMETRİ 5: Altın Polen Başçıkları (Stamen Kümesi)
-           --------------------------------------------------------- */
+        /* 5F. Zengin Altın Polen Tacı (72 Kavisli İplikçik + Dişi Organlar) */
         function buildStamensMesh() {
-          const pos = [];
-          const col = [];
-          const idx = [];
+          const pos = [], uv = [], col = [], ao = [], idx = [];
+          const cFilBase = [0.88, 0.22, 0.48];
+          const cFilTop  = [1.00, 0.80, 0.44];
+          const cAnther1 = [0.98, 0.72, 0.14];
+          const cAnther2 = [1.00, 0.95, 0.50];
+          const cCarpel  = [0.80, 0.86, 0.34];
 
-          const count = 38;
-          const filamentCol = [0.96, 0.62, 0.72];
-          const antherCol = [1.0, 0.84, 0.28];
-          const antherTip = [1.0, 0.94, 0.58];
-
-          function addBoxStrip(p0, p1, r, c0, c1) {
+          function addCurvedTube(p0, p1, p2, r0, r1, c0, c1) {
+            const segs = 6, sides = 6;
             const base = pos.length / 3;
-            const sides = 5;
-            let dx = p1[0] - p0[0], dy = p1[1] - p0[1], dz = p1[2] - p0[2];
-            const dl = Math.hypot(dx, dy, dz) || 1;
-            dx /= dl; dy /= dl; dz /= dl;
+            for (let i = 0; i <= segs; i++) {
+              const t = i / segs, u = 1 - t;
+              const px = u * u * p0[0] + 2 * u * t * p1[0] + t * t * p2[0];
+              const py = u * u * p0[1] + 2 * u * t * p1[1] + t * t * p2[1];
+              const pz = u * u * p0[2] + 2 * u * t * p1[2] + t * t * p2[2];
 
-            let bx = dy, by = -dx, bz = 0;
-            if (Math.hypot(bx, by, bz) < 0.01) { bx = 0; by = dz; bz = -dy; }
-            const bl = Math.hypot(bx, by, bz) || 1;
-            bx /= bl; by /= bl; bz /= bl;
-            const nx = by * dz - bz * dy;
-            const ny = bz * dx - bx * dz;
-            const nz = bx * dy - by * dx;
+              let tx = 2 * u * (p1[0] - p0[0]) + 2 * t * (p2[0] - p1[0]);
+              let ty = 2 * u * (p1[1] - p0[1]) + 2 * t * (p2[1] - p1[1]);
+              let tz = 2 * u * (p1[2] - p0[2]) + 2 * t * (p2[2] - p1[2]);
+              const tl = Math.hypot(tx, ty, tz) || 1;
+              tx /= tl; ty /= tl; tz /= tl;
 
-            for (let k = 0; k < 2; k++) {
-              const p = k === 0 ? p0 : p1;
-              const c = k === 0 ? c0 : c1;
-              const rr = k === 0 ? r * 0.75 : r;
-              for (let s = 0; s < sides; s++) {
+              let bx = ty, by = -tx, bz = 0;
+              if (Math.hypot(bx, by, bz) < 0.01) { bx = 0; by = tz; bz = -ty; }
+              const bl = Math.hypot(bx, by, bz) || 1;
+              bx /= bl; by /= bl; bz /= bl;
+              const nx = by * tz - bz * ty;
+              const ny = bz * tx - bx * tz;
+              const nz = bx * ty - by * tx;
+
+              const rr = lerp(r0, r1, t);
+              const cc = mixColor(c0, c1, t);
+              for (let s = 0; s <= sides; s++) {
                 const a = (s / sides) * Math.PI * 2;
                 const ca = Math.cos(a), sa = Math.sin(a);
-                pos.push(
-                  p[0] + (bx * ca + nx * sa) * rr,
-                  p[1] + (by * ca + ny * sa) * rr,
-                  p[2] + (bz * ca + nz * sa) * rr
-                );
-                col.push(c[0], c[1], c[2]);
+                pos.push(px + (bx * ca + nx * sa) * rr, py + (by * ca + ny * sa) * rr, pz + (bz * ca + nz * sa) * rr);
+                uv.push(s / sides, t);
+                col.push(cc[0], cc[1], cc[2]);
+                ao.push(0.55 + 0.45 * t);
               }
             }
-            for (let s = 0; s < sides; s++) {
-              const sn = (s + 1) % sides;
-              const a = base + s, b = base + sn;
-              const c = base + sides + s, d = base + sides + sn;
+            const stride = sides + 1;
+            for (let i = 0; i < segs; i++) {
+              for (let s = 0; s < sides; s++) {
+                const a = base + i * stride + s, b = a + 1;
+                const c = base + (i + 1) * stride + s, d = c + 1;
+                idx.push(a, c, b, b, c, d);
+              }
+            }
+          }
+
+          function addPollenPod(center, rx, ry, rz, cLow, cHigh) {
+            const rings = 5, segs = 7;
+            const base = pos.length / 3;
+            for (let r = 0; r <= rings; r++) {
+              const phi = (r / rings) * Math.PI;
+              const sp = Math.sin(phi), cp = Math.cos(phi);
+              const cc = mixColor(cLow, cHigh, 1.0 - r / rings);
+              for (let s = 0; s <= segs; s++) {
+                const th = (s / segs) * Math.PI * 2;
+                pos.push(center[0] + Math.cos(th) * sp * rx, center[1] + cp * ry, center[2] + Math.sin(th) * sp * rz);
+                uv.push(s / segs, r / rings);
+                col.push(cc[0], cc[1], cc[2]);
+                ao.push(0.75 + 0.25 * (1.0 - r / rings));
+              }
+            }
+            const stride = segs + 1;
+            for (let r = 0; r < rings; r++) {
+              for (let s = 0; s < segs; s++) {
+                const a = base + r * stride + s, b = a + 1;
+                const c = base + (r + 1) * stride + s, d = c + 1;
+                idx.push(a, c, b, b, c, d);
+              }
+            }
+          }
+
+          for (let k = 0; k < 7; k++) {
+            const ang = (k / 7) * Math.PI * 2;
+            const rr = k === 0 ? 0.0 : 0.055;
+            addPollenPod([Math.cos(ang) * rr, 0.14, Math.sin(ang) * rr], 0.044, 0.078, 0.044, [0.58, 0.68, 0.22], cCarpel);
+          }
+
+          const count = 72;
+          const golden = 2.39996323;
+          for (let i = 0; i < count; i++) {
+            const frac = (i + 0.5) / count;
+            const ang = i * golden;
+            const baseR = 0.05 + Math.sqrt(frac) * 0.13;
+            const midR  = 0.11 + Math.sqrt(frac) * 0.27;
+            const tipR  = 0.09 + Math.sqrt(frac) * 0.36;
+            const h     = 0.26 + (1.0 - frac * 0.40) * 0.24 + Math.sin(i * 1.7) * 0.03;
+
+            const ca = Math.cos(ang), sa = Math.sin(ang);
+            addCurvedTube([ca * baseR, 0.05, sa * baseR], [ca * midR, h * 0.65, sa * midR], [ca * tipR, h, sa * tipR], 0.011, 0.007, cFilBase, cFilTop);
+            addPollenPod([ca * tipR, h, sa * tipR], 0.028, 0.040, 0.020, cAnther1, cAnther2);
+          }
+
+          return uploadMesh(pos, uv, col, ao, idx);
+        }
+
+        function buildSepalMesh() {
+          return buildUltraPetalMesh({
+            uSegs: 14, vSegs: 10,
+            length: 0.68, width: 0.17, cup: 0.04, tipCurl: 0.25, cornerRoll: 0.02,
+            ruffle: 0.006, notch: 0.0, asymmetry: 0.02, seed: 1.1,
+            colClaw: [0.12, 0.30, 0.16], colBase: [0.15, 0.36, 0.19],
+            colMid: [0.23, 0.49, 0.25], colTip: [0.36, 0.60, 0.30], baseAO: 0.72
+          }).mesh;
+        }
+
+        function buildDewdropMesh() {
+          const rings = 14, segs = 20;
+          const pos = [], uv = [], col = [], ao = [], idx = [];
+          for (let r = 0; r <= rings; r++) {
+            const vFrac = r / rings;
+            const phi = vFrac * Math.PI;
+            const sp = Math.sin(phi), cp = Math.cos(phi);
+            const y = (cp > 0) ? (cp * 0.028) : (cp * 0.012);
+            const rad = sp * 0.036 * (1.0 + 0.12 * Math.max(0, -cp));
+            for (let s = 0; s <= segs; s++) {
+              const uFrac = s / segs;
+              const th = uFrac * Math.PI * 2;
+              pos.push(Math.cos(th) * rad, y + 0.010, Math.sin(th) * rad * 1.12);
+              uv.push(uFrac, vFrac);
+              col.push(0.95, 0.98, 1.0);
+              ao.push(1.0);
+            }
+          }
+          const stride = segs + 1;
+          for (let r = 0; r < rings; r++) {
+            for (let s = 0; s < segs; s++) {
+              const a = r * stride + s, b = a + 1;
+              const c = (r + 1) * stride + s, d = c + 1;
               idx.push(a, c, b, b, c, d);
             }
           }
+          return uploadMesh(pos, uv, col, ao, idx);
+        }
 
-          function addOcta(center, rad, cLow, cHigh) {
+        function buildBabysBreathFloret() {
+          const pos = [], uv = [], col = [], ao = [], idx = [];
+          for (let p = 0; p < 5; p++) {
+            const ang = (p / 5) * Math.PI * 2;
+            const ca = Math.cos(ang), sa = Math.sin(ang);
             const base = pos.length / 3;
-            const pts = [
-              [0, rad * 1.35, 0, cHigh],
-              [rad, 0, 0, cLow],
-              [0, 0, rad, cLow],
-              [-rad, 0, 0, cLow],
-              [0, 0, -rad, cLow],
-              [0, -rad * 0.9, 0, cLow]
+            const localPts = [
+              [0.0, 0.0, 0.0, [0.98, 0.90, 0.56]],
+              [-0.022, 0.015, 0.036, [1.0, 0.94, 0.96]],
+              [ 0.022, 0.015, 0.036, [1.0, 0.94, 0.96]],
+              [-0.026, 0.020, 0.078, [1.0, 0.97, 0.99]],
+              [ 0.026, 0.020, 0.078, [1.0, 0.97, 0.99]],
+              [ 0.0,   0.014, 0.098, [1.0, 0.98, 1.00]]
             ];
-            for (let i = 0; i < pts.length; i++) {
-              pos.push(center[0] + pts[i][0], center[1] + pts[i][1], center[2] + pts[i][2]);
-              col.push(pts[i][3][0], pts[i][3][1], pts[i][3][2]);
+            for (let k = 0; k < localPts.length; k++) {
+              const lx = localPts[k][0], ly = localPts[k][1], lz = localPts[k][2];
+              pos.push(lx * ca + lz * sa, ly, -lx * sa + lz * ca);
+              uv.push(k / 5.0, 0.5);
+              col.push(localPts[k][3][0], localPts[k][3][1], localPts[k][3][2]);
+              ao.push(k === 0 ? 0.80 : 1.0);
             }
-            const tris = [
-              0, 1, 2,  0, 2, 3,  0, 3, 4,  0, 4, 1,
-              5, 2, 1,  5, 3, 2,  5, 4, 3,  5, 1, 4
-            ];
-            for (let i = 0; i < tris.length; i++) idx.push(base + tris[i]);
+            idx.push(
+              base + 0, base + 1, base + 2,
+              base + 1, base + 3, base + 2,
+              base + 2, base + 3, base + 4,
+              base + 3, base + 5, base + 4
+            );
           }
-
-          // Altın polen göbeği
-          addOcta([0, 0.08, 0], 0.14, [0.95, 0.68, 0.20], [1.0, 0.88, 0.42]);
-
-          const goldenAngle = 2.3999632;
-          for (let i = 0; i < count; i++) {
-            const frac = (i + 0.5) / count;
-            const ang = i * goldenAngle;
-            const spread = 0.06 + Math.sqrt(frac) * 0.28;
-            const h = 0.24 + (1.0 - frac * 0.45) * 0.18;
-            const p0 = [Math.cos(ang) * 0.05, 0.02, Math.sin(ang) * 0.05];
-            const p1 = [Math.cos(ang) * spread, h, Math.sin(ang) * spread];
-            addBoxStrip(p0, p1, 0.015, filamentCol, antherCol);
-            addOcta(p1, 0.036, antherCol, antherTip);
-          }
-
-          const norms = computeNormals(pos, idx);
-          return uploadMesh(pos, norms, col, idx);
+          return uploadMesh(pos, uv, col, ao, idx);
         }
 
-        /* ---------------------------------------------------------
-           GEOMETRİ 6: Çanak Yaprak (Sepal) & Zemin Gölgesi
-           --------------------------------------------------------- */
-        function buildSepalMesh() {
-          return buildPetalMesh({
-            length: 0.48,
-            width: 0.14,
-            cup: 0.05,
-            tipCurl: 0.14,
-            ruffle: 0.004,
-            colBase: [0.16, 0.36, 0.20],
-            colMid: [0.24, 0.50, 0.27],
-            colTip: [0.35, 0.62, 0.33]
-          });
+        /* ===================================================================
+           6. GÖKKUŞAĞI PRİZMA RENK SİSTEMİ (360° Spektral Spiral + Çift Ton)
+           =================================================================== */
+        // Kırmızı -> Mercan/Turuncu -> Altın Sarı -> Zümrüt/Nane -> Turkuaz -> Safir Mavi -> Ametist Mor -> Fuşya
+        function computeRainbowPetalColors(angleRad, normInner, index, hueOffset) {
+          const h1 = Math.abs(Math.sin(index * 12.9898 + 4.1414) * 43758.5453) % 1;
+          const h2 = Math.abs(Math.sin(index * 78.233 + 1.7182) * 24634.6345) % 1;
+
+          // Çiçeğin etrafında dönen yumuşak gökkuşağı sarmalı + içten dışa zarif spektral akış
+          const azNorm = (((angleRad / (Math.PI * 2)) % 1) + 1) % 1;
+          const spiralHue = (azNorm + normInner * 0.34 + (hueOffset || 0) + (h1 - 0.5) * 0.048) % 1;
+
+          // Yaprağın tabanından fırfırlı ucuna doğru hafif komşu gökkuşağı tonuna kayan çift renk geçişi
+          const hueBase = (spiralHue + 1) % 1;
+          const hueTip  = (spiralHue + 0.055 + (h2 - 0.5) * 0.03 + 1) % 1;
+
+          // İç katmanlar daha derin mücevher tonları, dış katmanlar parlak ipeksi gökkuşağı tonları
+          const satBase = 0.88 + h1 * 0.10;
+          const lumBase = lerp(0.46, 0.33, normInner) + (h2 - 0.5) * 0.06;
+
+          const satTip = 0.86 + h2 * 0.12;
+          const lumTip = lerp(0.76, 0.62, normInner) + (h1 - 0.5) * 0.06;
+
+          return {
+            base: hslToRgb(hueBase, clamp(satBase, 0.78, 0.98), clamp(lumBase, 0.28, 0.54)),
+            tip:  hslToRgb(hueTip,  clamp(satTip,  0.78, 0.98), clamp(lumTip,  0.56, 0.84))
+          };
         }
 
-        function buildShadowQuad() {
-          const r = 1.55;
-          const pos = new Float32Array([
-            -r, 0, -r,
-             r, 0, -r,
-            -r, 0,  r,
-             r, 0,  r
-          ]);
-          const uv = new Float32Array([
-            0, 0,
-            1, 0,
-            0, 1,
-            1, 1
-          ]);
-          const idx = new Uint16Array([0, 2, 1, 1, 2, 3]);
-
-          const posBuf = gl.createBuffer();
-          gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
-          gl.bufferData(gl.ARRAY_BUFFER, pos, gl.STATIC_DRAW);
-
-          const uvBuf = gl.createBuffer();
-          gl.bindBuffer(gl.ARRAY_BUFFER, uvBuf);
-          gl.bufferData(gl.ARRAY_BUFFER, uv, gl.STATIC_DRAW);
-
-          const idxBuf = gl.createBuffer();
-          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf);
-          gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
-
-          return { posBuf, uvBuf, idxBuf, count: 6 };
-        }
-
-        /* ---------------------------------------------------------
-           SAHNE PARÇALARINI OLUŞTURMA
-           --------------------------------------------------------- */
-        const vase = buildVaseMeshes();
-        const shadowQuad = buildShadowQuad();
-        const mainStem = buildStemMesh([[0.0, 0.15, 0.0], [0.04, 1.05, -0.05], [0.0, 1.72, 0.06]], 0.065, 0.052);
-        const leftBudStem = buildStemMesh([[-0.08, 0.22, -0.04], [-0.52, 0.96, -0.18], [-1.04, 1.54, -0.22]], 0.046, 0.034);
-        const rightBudStem = buildStemMesh([[0.08, 0.22, 0.02], [0.54, 0.92, 0.14], [1.02, 1.44, 0.18]], 0.046, 0.034);
-        const leafMesh = buildLeafMesh();
+        /* ===================================================================
+           7. SAHNE ARANJMANI — 156 TAÇ YAPRAKLI ŞATAFATLI KABARIK ANA ÇİÇEK
+           =================================================================== */
+        const tableMesh = buildTableMesh();
+        const vase = buildImperialVaseMeshes();
+        const dewdropMesh = buildDewdropMesh();
+        const floretMesh = buildBabysBreathFloret();
         const sepalMesh = buildSepalMesh();
         const stamensMesh = buildStamensMesh();
 
-        // 6 Katmanlı, 58 Taç Yapraklı Görkemli Canlı Pembe Çiçek
-        const layerSpecs = [
-          {
-            // En iç katman (derin fuşya-gül merkez -> parlak pembe)
-            count: 6, radius: 0.09, yOff: 0.07,
-            closedTilt: 0.12, openTilt: 0.44,
-            delayStart: 3.10, delayStep: 0.09, duration: 1.05,
-            mesh: buildPetalMesh({
-              length: 0.66, width: 0.38, cup: 0.16, tipCurl: 0.06, ruffle: 0.015,
-              colBase: [0.80, 0.09, 0.36],
-              colMid: [0.98, 0.24, 0.54],
-              colTip: [1.00, 0.62, 0.80]
-            })
-          },
-          {
-            // 2. katman
-            count: 8, radius: 0.14, yOff: 0.055,
-            closedTilt: 0.16, openTilt: 0.66,
-            delayStart: 2.55, delayStep: 0.08, duration: 1.15,
-            mesh: buildPetalMesh({
-              length: 0.82, width: 0.49, cup: 0.19, tipCurl: 0.09, ruffle: 0.018,
-              colBase: [0.85, 0.11, 0.38],
-              colMid: [1.00, 0.30, 0.58],
-              colTip: [1.00, 0.69, 0.84]
-            })
-          },
-          {
-            // 3. katman
-            count: 9, radius: 0.19, yOff: 0.038,
-            closedTilt: 0.20, openTilt: 0.88,
-            delayStart: 2.02, delayStep: 0.075, duration: 1.22,
-            mesh: buildPetalMesh({
-              length: 0.98, width: 0.58, cup: 0.21, tipCurl: 0.12, ruffle: 0.022,
-              colBase: [0.88, 0.15, 0.44],
-              colMid: [1.00, 0.36, 0.64],
-              colTip: [1.00, 0.75, 0.88]
-            })
-          },
-          {
-            // 4. katman
-            count: 11, radius: 0.24, yOff: 0.02,
-            closedTilt: 0.24, openTilt: 1.09,
-            delayStart: 1.50, delayStep: 0.068, duration: 1.28,
-            mesh: buildPetalMesh({
-              length: 1.14, width: 0.66, cup: 0.22, tipCurl: 0.16, ruffle: 0.026,
-              colBase: [0.90, 0.18, 0.48],
-              colMid: [1.00, 0.42, 0.68],
-              colTip: [1.00, 0.80, 0.90]
-            })
-          },
-          {
-            // 5. katman
-            count: 12, radius: 0.28, yOff: 0.0,
-            closedTilt: 0.27, openTilt: 1.26,
-            delayStart: 1.02, delayStep: 0.062, duration: 1.32,
-            mesh: buildPetalMesh({
-              length: 1.28, width: 0.74, cup: 0.20, tipCurl: 0.21, ruffle: 0.030,
-              colBase: [0.91, 0.22, 0.52],
-              colMid: [1.00, 0.48, 0.72],
-              colTip: [1.00, 0.84, 0.92]
-            })
-          },
-          {
-            // En dış gösterişli geniş katman
-            count: 12, radius: 0.31, yOff: -0.025,
-            closedTilt: 0.30, openTilt: 1.44,
-            delayStart: 0.58, delayStep: 0.058, duration: 1.35,
-            mesh: buildPetalMesh({
-              length: 1.38, width: 0.80, cup: 0.18, tipCurl: 0.26, ruffle: 0.034,
-              colBase: [0.92, 0.26, 0.55],
-              colMid: [1.00, 0.54, 0.76],
-              colTip: [1.00, 0.89, 0.95]
-            })
-          }
+        const mainStem      = buildStemWithThorns([[0.0, -0.25, 0.0],    [0.04, 0.95, -0.05],  [0.0, 1.84, 0.08]],   0.072, 0.056, 5);
+        const leftBudStem   = buildStemWithThorns([[-0.08, -0.15, -0.04], [-0.60, 0.98, -0.18], [-1.32, 1.62, -0.18]], 0.048, 0.036, 4);
+        const rightBudStem  = buildStemWithThorns([[0.09, -0.15, 0.03],   [0.62, 0.92, 0.16],   [1.28, 1.48, 0.24]],   0.048, 0.036, 4);
+        const backBudStem   = buildStemWithThorns([[-0.04, -0.18, -0.08], [-0.36, 1.28, -0.46], [-0.72, 2.34, -0.72]], 0.042, 0.030, 3);
+        const backRightStem = buildStemWithThorns([[0.06, -0.18, -0.06],  [0.44, 1.22, -0.44],  [0.92, 2.22, -0.66]],  0.040, 0.028, 3);
+
+        const gypStems = [
+          { mesh: buildStemWithThorns([[0.06, 0.05, -0.06], [0.70, 1.22, -0.44], [1.32, 2.08, -0.62]], 0.018, 0.010, 0), tip: [1.32, 2.08, -0.62], delay: 1.05 },
+          { mesh: buildStemWithThorns([[-0.06, 0.05, 0.04], [-0.78, 1.18, 0.38], [-1.38, 1.92, 0.58]], 0.018, 0.010, 0), tip: [-1.38, 1.92, 0.58], delay: 1.20 },
+          { mesh: buildStemWithThorns([[0.02, 0.05, -0.08], [0.28, 1.50, -0.58], [0.58, 2.52, -0.76]], 0.016, 0.009, 0), tip: [0.58, 2.52, -0.76], delay: 1.35 },
+          { mesh: buildStemWithThorns([[-0.04, 0.05, -0.05], [-0.82, 1.40, -0.38], [-1.48, 2.24, -0.46]], 0.016, 0.009, 0), tip: [-1.48, 2.24, -0.46], delay: 1.45 }
         ];
 
-        // Her taç yaprağın bireysel açılma sırası ve açısı
-        const petals = [];
-        const goldenStep = 2.3999632;
-        for (let li = 0; li < layerSpecs.length; li++) {
-          const spec = layerSpecs[li];
-          for (let pi = 0; pi < spec.count; pi++) {
-            const angle = (pi / spec.count) * Math.PI * 2 + li * 0.43 + (pi % 2) * 0.05;
-            petals.push({
-              layerIndex: li,
-              mesh: spec.mesh,
-              angle: angle,
-              radius: spec.radius,
-              yOff: spec.yOff,
-              closedTilt: spec.closedTilt,
-              openTilt: spec.openTilt + Math.sin(pi * goldenStep) * 0.05,
-              delay: spec.delayStart + pi * spec.delayStep,
-              duration: spec.duration,
-              scaleVar: 0.94 + 0.12 * Math.sin(pi * 2.1 + li),
-              swayPhase: angle + li * 0.7
+        const gypClusters = [];
+        for (let g = 0; g < gypStems.length; g++) {
+          const tip = gypStems[g].tip;
+          for (let k = 0; k < 12; k++) {
+            const a1 = k * 2.39996 + g * 1.4;
+            const r = 0.08 + (k % 4) * 0.078;
+            const dy = ((k % 3) - 1) * 0.11 + 0.05;
+            gypClusters.push({
+              x: tip[0] + Math.cos(a1) * r,
+              y: tip[1] + dy,
+              z: tip[2] + Math.sin(a1) * r,
+              rx: Math.sin(k * 2.1) * 0.55,
+              ry: a1,
+              rz: Math.cos(k * 1.7) * 0.55,
+              scale: 0.80 + (k % 3) * 0.18,
+              delay: gypStems[g].delay + k * 0.045
             });
           }
         }
 
-        // 2 eşlikçi canlı pembe tomurcuk
-        const budInnerPetal = buildPetalMesh({
-          length: 0.52, width: 0.32, cup: 0.16, tipCurl: 0.05, ruffle: 0.012,
-          colBase: [0.84, 0.10, 0.40],
-          colMid: [1.00, 0.28, 0.58],
-          colTip: [1.00, 0.72, 0.86]
-        });
-        const budOuterPetal = buildPetalMesh({
-          length: 0.62, width: 0.38, cup: 0.17, tipCurl: 0.10, ruffle: 0.015,
-          colBase: [0.88, 0.16, 0.46],
-          colMid: [1.00, 0.40, 0.68],
-          colTip: [1.00, 0.82, 0.92]
-        });
-
-        const sideBuds = [
-          { pos: [-1.04, 1.54, -0.22], tiltZ: 0.42, tiltX: 0.20, scale: 0.95, delay: 1.15 },
-          { pos: [1.02, 1.44, 0.18], tiltZ: -0.45, tiltX: 0.28, scale: 0.88, delay: 1.45 }
+        const leafArchetypes = [
+          buildSerratedLeafMesh(0.46, 1.38, 0.0),
+          buildSerratedLeafMesh(0.40, 1.18, 0.45),
+          buildSerratedLeafMesh(0.34, 0.98, -0.25)
         ];
 
-        // Vazo ağzını saran 8 geniş yaprak
-        const leaves = [
-          { y: 0.66, ang: 0.35,  pitch: 0.18, scale: 1.08, delay: 0.22 },
-          { y: 0.68, ang: 1.18,  pitch: 0.24, scale: 0.98, delay: 0.30 },
-          { y: 0.65, ang: 2.02,  pitch: 0.15, scale: 1.12, delay: 0.38 },
-          { y: 0.70, ang: 2.86,  pitch: 0.26, scale: 0.95, delay: 0.46 },
-          { y: 0.67, ang: 3.68,  pitch: 0.20, scale: 1.06, delay: 0.54 },
-          { y: 0.72, ang: 4.52,  pitch: 0.16, scale: 1.02, delay: 0.62 },
-          { y: 0.66, ang: 5.36,  pitch: 0.23, scale: 1.10, delay: 0.70 },
-          { y: 0.76, ang: 5.95,  pitch: 0.30, scale: 0.86, delay: 0.78 }
+        const leafSprays = [
+          { y: 0.67, ang: 0.16, pitch: 0.14, scale: 1.08, delay: 0.20, dew: true },
+          { y: 0.70, ang: 0.78, pitch: 0.22, scale: 0.98, delay: 0.26, dew: false },
+          { y: 0.65, ang: 1.42, pitch: 0.10, scale: 1.14, delay: 0.32, dew: true },
+          { y: 0.72, ang: 2.08, pitch: 0.26, scale: 0.94, delay: 0.38, dew: false },
+          { y: 0.68, ang: 2.74, pitch: 0.16, scale: 1.06, delay: 0.44, dew: false },
+          { y: 0.71, ang: 3.38, pitch: 0.20, scale: 1.02, delay: 0.50, dew: true },
+          { y: 0.66, ang: 4.02, pitch: 0.12, scale: 1.12, delay: 0.56, dew: false },
+          { y: 0.72, ang: 4.68, pitch: 0.24, scale: 0.96, delay: 0.62, dew: true },
+          { y: 0.68, ang: 5.32, pitch: 0.17, scale: 1.08, delay: 0.68, dew: false },
+          { y: 0.70, ang: 5.88, pitch: 0.22, scale: 0.96, delay: 0.74, dew: false },
+          { y: 1.10, ang: 0.56, pitch: 0.34, scale: 0.78, delay: 0.84, dew: false },
+          { y: 1.16, ang: 3.88, pitch: 0.36, scale: 0.76, delay: 0.92, dew: false }
         ];
 
-        function drawMesh(mesh, modelMat, matProps) {
-          gl.uniformMatrix4fv(loc.uModel, false, modelMat);
-          gl.uniformMatrix3fv(loc.uNormalMat, false, mat3NormalFromMat4(modelMat));
-          gl.uniform1f(loc.uShininess, matProps.shininess);
-          gl.uniform1f(loc.uSpecStrength, matProps.spec);
-          gl.uniform1f(loc.uMetallic, matProps.metallic || 0.0);
-          gl.uniform1f(loc.uSSS, matProps.sss || 0.0);
-          gl.uniform1f(loc.uRimStrength, matProps.rim || 0.25);
-          gl.uniform3fv(loc.uRimColor, matProps.rimColor || [1.0, 0.82, 0.90]);
-          gl.uniform1f(loc.uAlpha, matProps.alpha !== undefined ? matProps.alpha : 1.0);
+        // 10 FARKLI KABARIK & FIRFIRLI TAÇ YAPRAK ARKETİPİ
+        const heroArchetypes = [
+          // 0: En iç derin kıvrımlı kalp yaprakları
+          buildUltraPetalMesh({
+            length: 0.62, width: 0.40, cup: 0.26, tipCurl: 0.08, cornerRoll: 0.04, ruffle: 0.016, notch: 0.03, asymmetry: 0.04, seed: 0.4,
+            colClaw: [0.96, 0.74, 0.62], colBase: [0.74, 0.06, 0.30], colMid: [0.96, 0.18, 0.48], colTip: [1.00, 0.54, 0.76], baseAO: 0.40
+          }),
+          // 1: İç rozet spirali
+          buildUltraPetalMesh({
+            length: 0.74, width: 0.48, cup: 0.28, tipCurl: 0.12, cornerRoll: 0.06, ruffle: 0.020, notch: 0.04, asymmetry: -0.05, seed: 1.1,
+            colClaw: [0.98, 0.78, 0.66], colBase: [0.78, 0.08, 0.34], colMid: [0.98, 0.24, 0.54], colTip: [1.00, 0.62, 0.81], baseAO: 0.46
+          }),
+          // 2: İç-orta kabarık kubbe katmanı
+          buildUltraPetalMesh({
+            length: 0.86, width: 0.56, cup: 0.30, tipCurl: 0.15, cornerRoll: 0.09, ruffle: 0.024, notch: 0.05, asymmetry: 0.05, seed: 1.9,
+            colClaw: [0.99, 0.80, 0.68], colBase: [0.82, 0.10, 0.38], colMid: [1.00, 0.29, 0.59], colTip: [1.00, 0.67, 0.84], baseAO: 0.51
+          }),
+          // 3: Orta yüksek kabarık katman
+          buildUltraPetalMesh({
+            length: 0.98, width: 0.64, cup: 0.31, tipCurl: 0.19, cornerRoll: 0.12, ruffle: 0.028, notch: 0.055, asymmetry: -0.06, seed: 2.7,
+            colClaw: [0.99, 0.81, 0.70], colBase: [0.85, 0.12, 0.41], colMid: [1.00, 0.34, 0.63], colTip: [1.00, 0.72, 0.87], baseAO: 0.56
+          }),
+          // 4: Orta dolgun şakayık katmanı
+          buildUltraPetalMesh({
+            length: 1.10, width: 0.71, cup: 0.30, tipCurl: 0.23, cornerRoll: 0.14, ruffle: 0.032, notch: 0.06, asymmetry: 0.06, seed: 3.5,
+            colClaw: [0.99, 0.82, 0.72], colBase: [0.87, 0.15, 0.44], colMid: [1.00, 0.39, 0.67], colTip: [1.00, 0.76, 0.89], baseAO: 0.61
+          }),
+          // 5: Orta-dış gösterişli katman
+          buildUltraPetalMesh({
+            length: 1.22, width: 0.77, cup: 0.28, tipCurl: 0.28, cornerRoll: 0.17, ruffle: 0.036, notch: 0.065, asymmetry: -0.06, seed: 4.3,
+            colClaw: [1.00, 0.84, 0.74], colBase: [0.89, 0.18, 0.48], colMid: [1.00, 0.44, 0.71], colTip: [1.00, 0.80, 0.91], baseAO: 0.66
+          }),
+          // 6: Dış dalgalı katman
+          buildUltraPetalMesh({
+            length: 1.34, width: 0.83, cup: 0.26, tipCurl: 0.33, cornerRoll: 0.20, ruffle: 0.040, notch: 0.07, asymmetry: 0.07, seed: 5.1,
+            colClaw: [1.00, 0.85, 0.76], colBase: [0.91, 0.21, 0.51], colMid: [1.00, 0.49, 0.74], colTip: [1.00, 0.84, 0.93], baseAO: 0.71
+          }),
+          // 7: Geniş fırfırlı taç katmanı
+          buildUltraPetalMesh({
+            length: 1.44, width: 0.89, cup: 0.23, tipCurl: 0.38, cornerRoll: 0.23, ruffle: 0.044, notch: 0.075, asymmetry: -0.07, seed: 5.9,
+            colClaw: [1.00, 0.86, 0.78], colBase: [0.92, 0.24, 0.54], colMid: [1.00, 0.53, 0.77], colTip: [1.00, 0.88, 0.95], baseAO: 0.75
+          }),
+          // 8: Büyük şatafatlı dış etek
+          buildUltraPetalMesh({
+            length: 1.54, width: 0.94, cup: 0.20, tipCurl: 0.44, cornerRoll: 0.26, ruffle: 0.048, notch: 0.08, asymmetry: 0.08, seed: 6.7,
+            colClaw: [1.00, 0.87, 0.80], colBase: [0.93, 0.27, 0.57], colMid: [1.00, 0.57, 0.80], colTip: [1.00, 0.91, 0.96], baseAO: 0.78
+          }),
+          // 9: En dış devasa kraliyet etek yaprakları
+          buildUltraPetalMesh({
+            length: 1.62, width: 0.98, cup: 0.17, tipCurl: 0.48, cornerRoll: 0.29, ruffle: 0.052, notch: 0.082, asymmetry: -0.07, seed: 7.4,
+            colClaw: [1.00, 0.89, 0.82], colBase: [0.94, 0.30, 0.60], colMid: [1.00, 0.61, 0.82], colTip: [1.00, 0.93, 0.97], baseAO: 0.82
+          })
+        ];
+
+        // 156 TAÇ YAPRAKLI ŞATAFATLI, ÇOK KATMANLI KABARIK BAHÇE GÜLÜ / ŞAKAYIK
+        const HERO_PETAL_COUNT = 156;
+        const GOLDEN_ANGLE = 2.3999632297;
+        const heroPetals = [];
+
+        for (let i = 0; i < HERO_PETAL_COUNT; i++) {
+          const norm = i / (HERO_PETAL_COUNT - 1); // 0: en dış -> 1: en iç
+          const invNorm = 1.0 - norm;
+
+          const archIdx = clamp(Math.floor(invNorm * heroArchetypes.length), 0, heroArchetypes.length - 1);
+          const angle = i * GOLDEN_ANGLE;
+
+          // Kabarık 3D kubbe formu için yarıçap ve dikey basamaklama
+          const radius = lerp(0.08, 0.40, Math.pow(invNorm, 0.78));
+          const domeLift = Math.sin(norm * Math.PI) * 0.11; // Orta yapraklar yukarı doğru kabarıp dolgun kubbe oluşturur
+          const yOff = lerp(0.15, -0.08, invNorm) + domeLift;
+
+          const closedTilt = lerp(0.05, 0.34, invNorm);
+          // Zengin açılma yelpazesi: en dış etekler genişçe serilir, orta katmanlar pofuduk kabarır, iç kısım gül kalbi oluşturur
+          const openTilt = lerp(0.24, 1.64, Math.pow(invNorm, 0.90)) + Math.sin(i * 1.9) * 0.055;
+
+          const delay = 0.48 + Math.pow(norm, 1.05) * 3.45;
+          const duration = lerp(1.42, 0.98, norm);
+
+          const hasDew = (i === 6 || i === 15 || i === 26 || i === 38 || i === 51 || i === 66 || i === 82 || i === 99 || i === 116 || i === 131);
+          const dewU = 0.50 + (i % 3) * 0.13;
+          const dewV = ((i % 2 === 0) ? 1 : -1) * (0.20 + (i % 4) * 0.09);
+
+          const uniqueColors = computeRainbowPetalColors(angle, norm, i, 0.02);
+
+          heroPetals.push({
+            arch: heroArchetypes[archIdx],
+            angle: angle,
+            radius: radius,
+            yOff: yOff,
+            closedTilt: closedTilt,
+            openTilt: openTilt,
+            delay: delay,
+            duration: duration,
+            scaleVar: 0.92 + 0.16 * Math.sin(i * 2.7),
+            twistZ: Math.sin(i * 3.3) * 0.085,
+            swayPhase: angle + norm * 3.8,
+            hasDew: hasDew,
+            dewPt: hasDew ? evalPetalPoint(dewU, dewV, heroArchetypes[archIdx].opts) : null,
+            dewScale: 0.70 + (i % 3) * 0.24,
+            tintBase: uniqueColors.base,
+            tintTip: uniqueColors.tip
+          });
+        }
+
+        // 4 Eşlikçi Dolgun Çok Tonlu Tomurcuk
+        const budArchInner = buildUltraPetalMesh({
+          uSegs: 16, vSegs: 12,
+          length: 0.56, width: 0.36, cup: 0.22, tipCurl: 0.09, cornerRoll: 0.05, ruffle: 0.015, notch: 0.03, asymmetry: 0.03, seed: 1.5,
+          colClaw: [0.96, 0.76, 0.66], colBase: [0.78, 0.07, 0.34], colMid: [0.98, 0.24, 0.54], colTip: [1.00, 0.66, 0.83], baseAO: 0.46
+        });
+        const budArchOuter = buildUltraPetalMesh({
+          uSegs: 16, vSegs: 12,
+          length: 0.72, width: 0.46, cup: 0.23, tipCurl: 0.18, cornerRoll: 0.10, ruffle: 0.022, notch: 0.04, asymmetry: -0.03, seed: 2.8,
+          colClaw: [0.98, 0.80, 0.70], colBase: [0.86, 0.14, 0.44], colMid: [1.00, 0.38, 0.68], colTip: [1.00, 0.80, 0.91], baseAO: 0.58
+        });
+
+        const companionBuds = [
+          { pos: [-1.32, 1.62, -0.18], tiltZ: 0.46,  tiltX: 0.28, scale: 1.08, delay: 1.08, petalCount: 30, openness: 0.88, seedOffset: 200 },
+          { pos: [1.28, 1.48, 0.24],   tiltZ: -0.48, tiltX: 0.32, scale: 1.00, delay: 1.34, petalCount: 26, openness: 0.74, seedOffset: 300 },
+          { pos: [-0.72, 2.34, -0.72], tiltZ: 0.24,  tiltX: 0.15, scale: 0.84, delay: 1.60, petalCount: 20, openness: 0.52, seedOffset: 400 },
+          { pos: [0.92, 2.22, -0.66],  tiltZ: -0.28, tiltX: 0.18, scale: 0.80, delay: 1.80, petalCount: 18, openness: 0.46, seedOffset: 500 }
+        ];
+
+        // Her eşlikçi tomurcuk da kendi gökkuşağı spektrumuyla parlar
+        for (let b = 0; b < companionBuds.length; b++) {
+          const bd = companionBuds[b];
+          bd.petalColors = [];
+          for (let k = 0; k < bd.petalCount; k++) {
+            const kn = k / (bd.petalCount - 1);
+            const ang = k * GOLDEN_ANGLE + b * 1.1;
+            bd.petalColors.push(computeRainbowPetalColors(ang, kn, bd.seedOffset + k, b * 0.25));
+          }
+        }
+
+        // Havada Süzülen 16 Çok Tonlu 3D Pembe Taç Yaprak
+        const driftingPetals = [];
+        for (let i = 0; i < 16; i++) {
+          const dc = computeRainbowPetalColors((i / 16) * Math.PI * 2, 0.25, 700 + i * 3, 0.08);
+          driftingPetals.push({
+            angle0: (i / 16) * Math.PI * 2 + 0.3,
+            radius: 1.58 + (i % 4) * 0.42,
+            yStart: 2.75 + (i % 5) * 0.44,
+            speedY: 0.14 + (i % 3) * 0.055,
+            swirl: 0.22 + (i % 4) * 0.07,
+            tumbleX: 0.7 + (i % 3) * 0.35,
+            tumbleZ: 0.5 + (i % 4) * 0.28,
+            phase: i * 1.37,
+            scale: 0.21 + (i % 3) * 0.055,
+            arch: heroArchetypes[3 + (i % 5)],
+            tintBase: dc.base,
+            tintTip: dc.tip
+          });
+        }
+
+        /* ===================================================================
+           8. MALZEME PROFİLLERİ VE RENDER YARDIMCILARI
+           =================================================================== */
+        const MAT_TABLE     = { type: 6.0, rough: 0.20, metal: 0.04, cc: 0.65, ccRough: 0.14, sss: 0.0,  sssCol: [0.0, 0.0, 0.0],    sheen: 0.0,  alpha: 1.0 };
+        const MAT_PORCELAIN = { type: 0.0, rough: 0.12, metal: 0.0,  cc: 0.96, ccRough: 0.05, sss: 0.14, sssCol: [1.0, 0.88, 0.80],  sheen: 0.06, alpha: 1.0 };
+        const MAT_GOLD      = { type: 1.0, rough: 0.17, metal: 0.95, cc: 0.28, ccRough: 0.10, sss: 0.0,  sssCol: [0.0, 0.0, 0.0],    sheen: 0.0,  alpha: 1.0 };
+        const MAT_INNER     = { type: 0.0, rough: 0.45, metal: 0.0,  cc: 0.20, ccRough: 0.30, sss: 0.0,  sssCol: [0.0, 0.0, 0.0],    sheen: 0.0,  alpha: 1.0 };
+        const MAT_WATER     = { type: 4.0, rough: 0.03, metal: 0.0,  cc: 1.0,  ccRough: 0.02, sss: 0.0,  sssCol: [0.0, 0.0, 0.0],    sheen: 0.0,  alpha: 0.38 };
+        const MAT_DEWDROP   = { type: 4.0, rough: 0.02, metal: 0.0,  cc: 1.0,  ccRough: 0.02, sss: 0.0,  sssCol: [0.0, 0.0, 0.0],    sheen: 0.0,  alpha: 0.32 };
+        const MAT_LEAF      = { type: 3.0, rough: 0.34, metal: 0.0,  cc: 0.68, ccRough: 0.16, sss: 0.42, sssCol: [0.64, 0.96, 0.36], sheen: 0.08, alpha: 1.0 };
+        const MAT_PETAL     = { type: 2.0, rough: 0.40, metal: 0.0,  cc: 0.16, ccRough: 0.26, sss: 1.05, sssCol: [1.06, 1.04, 1.06], sheen: 0.62, alpha: 1.0 };
+        const MAT_STAMEN    = { type: 5.0, rough: 0.50, metal: 0.10, cc: 0.16, ccRough: 0.30, sss: 0.38, sssCol: [1.0, 0.85, 0.35],  sheen: 0.25, alpha: 1.0 };
+        const MAT_FLORET    = { type: 2.0, rough: 0.40, metal: 0.0,  cc: 0.18, ccRough: 0.25, sss: 0.72, sssCol: [1.0, 0.86, 0.92],  sheen: 0.35, alpha: 1.0 };
+
+        const DEFAULT_TINT = [1.0, 1.0, 1.0];
+        let lastMesh = null;
+        let lastMat = null;
+
+        function bindMesh(mesh) {
+          if (lastMesh === mesh) return;
+          lastMesh = mesh;
 
           gl.bindBuffer(gl.ARRAY_BUFFER, mesh.posBuf);
           gl.enableVertexAttribArray(loc.aPos);
@@ -1518,20 +2818,55 @@
           gl.enableVertexAttribArray(loc.aNormal);
           gl.vertexAttribPointer(loc.aNormal, 3, gl.FLOAT, false, 0, 0);
 
+          gl.bindBuffer(gl.ARRAY_BUFFER, mesh.tanBuf);
+          gl.enableVertexAttribArray(loc.aTangent);
+          gl.vertexAttribPointer(loc.aTangent, 3, gl.FLOAT, false, 0, 0);
+
+          gl.bindBuffer(gl.ARRAY_BUFFER, mesh.uvBuf);
+          gl.enableVertexAttribArray(loc.aUv);
+          gl.vertexAttribPointer(loc.aUv, 2, gl.FLOAT, false, 0, 0);
+
           gl.bindBuffer(gl.ARRAY_BUFFER, mesh.colBuf);
           gl.enableVertexAttribArray(loc.aColor);
           gl.vertexAttribPointer(loc.aColor, 3, gl.FLOAT, false, 0, 0);
 
+          gl.bindBuffer(gl.ARRAY_BUFFER, mesh.aoBuf);
+          gl.enableVertexAttribArray(loc.aAO);
+          gl.vertexAttribPointer(loc.aAO, 1, gl.FLOAT, false, 0, 0);
+
           gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mesh.idxBuf);
-          gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0);
         }
 
-        const MAT_PORCELAIN = { shininess: 76, spec: 0.62, metallic: 0.04, sss: 0.08, rim: 0.42, rimColor: [1.0, 0.90, 0.92] };
-        const MAT_GOLD      = { shininess: 98, spec: 1.05, metallic: 0.88, sss: 0.0,  rim: 0.45, rimColor: [1.0, 0.90, 0.62] };
-        const MAT_INNER     = { shininess: 16, spec: 0.08, metallic: 0.0,  sss: 0.0,  rim: 0.05, rimColor: [0.4, 0.25, 0.30] };
-        const MAT_LEAF      = { shininess: 28, spec: 0.24, metallic: 0.0,  sss: 0.34, rim: 0.46, rimColor: [0.76, 1.0, 0.72] };
-        const MAT_PETAL     = { shininess: 20, spec: 0.22, metallic: 0.0,  sss: 0.78, rim: 0.74, rimColor: [1.0, 0.74, 0.88] };
-        const MAT_STAMEN    = { shininess: 46, spec: 0.45, metallic: 0.25, sss: 0.35, rim: 0.55, rimColor: [1.0, 0.92, 0.56] };
+        function setMat(m) {
+          if (lastMat === m) return;
+          lastMat = m;
+          gl.uniform1f(loc.uMatType, m.type);
+          gl.uniform1f(loc.uRoughness, m.rough);
+          gl.uniform1f(loc.uMetallic, m.metal);
+          gl.uniform1f(loc.uClearcoat, m.cc);
+          gl.uniform1f(loc.uClearcoatRough, m.ccRough);
+          gl.uniform1f(loc.uSSS, m.sss);
+          gl.uniform3fv(loc.uSSSColor, m.sssCol);
+          gl.uniform1f(loc.uSheen, m.sheen);
+          gl.uniform1f(loc.uAlpha, m.alpha);
+        }
+
+        function drawMesh(mesh, modelMat, mat, tintBase, tintTip, tintMix) {
+          bindMesh(mesh);
+          setMat(mat);
+          if (tintMix && tintMix > 0) {
+            gl.uniform3fv(loc.uTintBase, tintBase);
+            gl.uniform3fv(loc.uTintTip, tintTip);
+            gl.uniform1f(loc.uTintMix, tintMix);
+          } else {
+            gl.uniform3fv(loc.uTintBase, DEFAULT_TINT);
+            gl.uniform3fv(loc.uTintTip, DEFAULT_TINT);
+            gl.uniform1f(loc.uTintMix, 0.0);
+          }
+          gl.uniformMatrix4fv(loc.uModel, false, modelMat);
+          gl.uniformMatrix3fv(loc.uNormalMat, false, mat3NormalFromMat4(modelMat));
+          gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0);
+        }
 
         let projMat = mat4Identity();
 
@@ -1546,12 +2881,11 @@
           }
           gl.viewport(0, 0, w, h);
           const aspect = w / h;
-          const fov = aspect < 0.85 ? 43 * Math.PI / 180 : 37 * Math.PI / 180;
-          projMat = mat4Perspective(fov, aspect, 0.1, 40.0);
+          const fov = aspect < 0.85 ? 43 * Math.PI / 180 : 36 * Math.PI / 180;
+          projMat = mat4Perspective(fov, aspect, 0.1, 45.0);
         }
 
-        const camPos = [0.0, 1.48, 7.65];
-        const viewMat = mat4LookAt(camPos, [0.0, 0.52, 0.0], [0.0, 1.0, 0.0]);
+        const transparentQueue = [];
 
         return {
           resize: resizeGL,
@@ -1561,11 +2895,18 @@
 
             if (!interaction.dragging) {
               interaction.rotY += interaction.velY;
-              interaction.rotX = clamp(interaction.rotX + interaction.velX, -0.35, 0.58);
+              interaction.rotX = clamp(interaction.rotX + interaction.velX, -0.34, 0.62);
               interaction.velY *= 0.94;
               interaction.velX *= 0.92;
-              interaction.rotY += interaction.autoSpin * 0.016;
+              interaction.rotY += interaction.autoSpin * 0.014;
             }
+
+            interaction.zoom = lerp(interaction.zoom, interaction.targetZoom, 0.075);
+            interaction.camY = lerp(interaction.camY, interaction.targetCamY, 0.075);
+            interaction.lookY = lerp(interaction.lookY, interaction.targetLookY, 0.075);
+
+            const camPos = [0.0, interaction.camY, interaction.zoom];
+            const viewMat = mat4LookAt(camPos, [0.0, interaction.lookY, 0.0], [0.0, 1.0, 0.0]);
 
             gl.clearColor(0, 0, 0, 0);
             gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -1574,123 +2915,164 @@
             gl.enable(gl.BLEND);
             gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 
-            // Zemin gölgesi
-            gl.useProgram(shadowProg);
-            gl.depthMask(false);
-            gl.uniformMatrix4fv(sLoc.uProj, false, projMat);
-            gl.uniformMatrix4fv(sLoc.uView, false, viewMat);
-            gl.uniformMatrix4fv(sLoc.uModel, false, mat4Translate(0.0, -1.79, 0.0));
-
-            gl.bindBuffer(gl.ARRAY_BUFFER, shadowQuad.posBuf);
-            gl.enableVertexAttribArray(sLoc.aPos);
-            gl.vertexAttribPointer(sLoc.aPos, 3, gl.FLOAT, false, 0, 0);
-
-            gl.bindBuffer(gl.ARRAY_BUFFER, shadowQuad.uvBuf);
-            gl.enableVertexAttribArray(sLoc.aUv);
-            gl.vertexAttribPointer(sLoc.aUv, 2, gl.FLOAT, false, 0, 0);
-
-            gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, shadowQuad.idxBuf);
-            gl.drawElements(gl.TRIANGLES, shadowQuad.count, gl.UNSIGNED_SHORT, 0);
-            gl.depthMask(true);
-
-            // Ana 3D sahne
             gl.useProgram(prog);
+            lastMesh = null;
+            lastMat = null;
             gl.uniformMatrix4fv(loc.uProj, false, projMat);
             gl.uniformMatrix4fv(loc.uView, false, viewMat);
             gl.uniform3fv(loc.uCamPos, camPos);
+            gl.uniform1f(loc.uTime, timeSec);
 
             const rootMat = mat4Multiply(
               mat4RotateX(interaction.rotX),
               mat4RotateY(interaction.rotY)
             );
 
-            // 1. Porselen Vazo
+            transparentQueue.length = 0;
+
+            // 1. Koyu Saten Mermer-Gül Ağacı Masa
+            gl.depthMask(false);
+            drawMesh(tableMesh, rootMat, MAT_TABLE);
+            gl.depthMask(true);
+
+            // 2. İmparatorluk İşlemeli Porselen Vazo, Altın Kuşaklar, 3D İnci Halkaları & Rokoko Kulplar
             drawMesh(vase.body, rootMat, MAT_PORCELAIN);
             drawMesh(vase.gold, rootMat, MAT_GOLD);
+            drawMesh(vase.ornaments, rootMat, MAT_GOLD);
             drawMesh(vase.inner, rootMat, MAT_INNER);
+            transparentQueue.push({ mesh: vase.water, mat: MAT_WATER, model: rootMat });
 
-            // Büyüme ve esinti hesapları
-            const stemGrow = easeOutCubic(clamp(elapsed / 1.05, 0, 1));
-            const bloomDone = clamp((elapsed - 3.6) / 1.5, 0, 1);
-            const swayAmp = 0.028 * (0.35 + 0.65 * easeInOutSine(bloomDone));
-            const swayZ = Math.sin(timeSec * 1.45) * swayAmp;
-            const swayX = Math.cos(timeSec * 1.12) * swayAmp * 0.7;
+            const stemGrow = easeOutQuart(clamp(elapsed / 1.12, 0, 1));
+            const bloomSettled = easeInOutSine(clamp((elapsed - 4.2) / 1.6, 0, 1));
+            const swayAmp = 0.024 * (0.28 + 0.72 * bloomSettled);
+            const swayZ = Math.sin(timeSec * 1.30) * swayAmp + Math.sin(timeSec * 2.40) * swayAmp * 0.22;
+            const swayX = Math.cos(timeSec * 1.02) * swayAmp * 0.70;
 
-            // Sap ve çiçek grubunun vazo ağzından yükselmesi
-            let plantBase = mat4Multiply(rootMat, mat4Translate(0, 0.25, 0));
+            let plantBase = mat4Multiply(rootMat, mat4Translate(0, 0.22, 0));
             plantBase = mat4Multiply(plantBase, mat4RotateZ(swayZ));
             plantBase = mat4Multiply(plantBase, mat4RotateX(swayX));
             plantBase = mat4Multiply(plantBase, mat4Scale(1, Math.max(0.02, stemGrow), 1));
-            plantBase = mat4Multiply(plantBase, mat4Translate(0, -0.25, 0));
+            plantBase = mat4Multiply(plantBase, mat4Translate(0, -0.22, 0));
 
-            // 2. Ana ve Yan Saplar
+            // 3. Dikenli Saplar & Cipso Dalları
             drawMesh(mainStem, plantBase, MAT_LEAF);
             drawMesh(leftBudStem, plantBase, MAT_LEAF);
             drawMesh(rightBudStem, plantBase, MAT_LEAF);
-
-            // 3. Geniş Yeşil Yapraklar
-            for (let i = 0; i < leaves.length; i++) {
-              const lf = leaves[i];
-              const g = easeOutBackSoft(clamp((elapsed - lf.delay) / 1.05, 0, 1));
-              if (g <= 0.01) continue;
-              const lfSway = Math.sin(timeSec * 1.65 + i * 0.9) * 0.04 * bloomDone;
-              let lm = mat4Multiply(plantBase, mat4Translate(0, lf.y, 0));
-              lm = mat4Multiply(lm, mat4RotateY(lf.ang));
-              lm = mat4Multiply(lm, mat4RotateX(lf.pitch + lfSway));
-              const sc = lf.scale * g;
-              lm = mat4Multiply(lm, mat4Scale(sc, sc, sc));
-              drawMesh(leafMesh, lm, MAT_LEAF);
+            drawMesh(backBudStem, plantBase, MAT_LEAF);
+            drawMesh(backRightStem, plantBase, MAT_LEAF);
+            for (let g = 0; g < gypStems.length; g++) {
+              drawMesh(gypStems[g].mesh, plantBase, MAT_LEAF);
             }
 
-            // 4. Ana Görkemli Pembe Çiçek (Öne hafif dönük)
-            let headMat = mat4Multiply(plantBase, mat4Translate(0.0, 1.72, 0.06));
-            headMat = mat4Multiply(headMat, mat4RotateX(0.46 + Math.sin(timeSec * 1.35) * 0.025 * bloomDone));
-            headMat = mat4Multiply(headMat, mat4RotateZ(Math.cos(timeSec * 1.1) * 0.02 * bloomDone));
+            // 4. 36 Dişli Gül Yaprakçığı + Çiy Damlaları
+            for (let i = 0; i < leafSprays.length; i++) {
+              const sp = leafSprays[i];
+              const g = easeOutBackSoft(clamp((elapsed - sp.delay) / 1.08, 0, 1));
+              if (g <= 0.01) continue;
+              const lfSway = Math.sin(timeSec * 1.55 + i * 0.85) * 0.036 * bloomSettled;
 
-            // Çiçek altı yeşil çanak yapraklar
-            const sepalGrow = easeOutCubic(clamp((elapsed - 0.35) / 0.85, 0, 1));
-            if (sepalGrow > 0.01) {
+              let baseLeafM = mat4Multiply(plantBase, mat4Translate(0, sp.y, 0));
+              baseLeafM = mat4Multiply(baseLeafM, mat4RotateY(sp.ang));
+              baseLeafM = mat4Multiply(baseLeafM, mat4RotateX(sp.pitch + lfSway));
+
+              const scMain = sp.scale * g;
+              const mainM = mat4Multiply(baseLeafM, mat4Scale(scMain, scMain, scMain));
+              drawMesh(leafArchetypes[0], mainM, MAT_LEAF);
+
+              if (sp.dew && g > 0.72) {
+                const dp = evalLeafPoint(0.56, 0.28, 0.46, 1.38);
+                let dm = mat4Multiply(mainM, mat4Translate(dp[0], dp[1] + 0.012, dp[2]));
+                const ds = smoothstep(0.72, 1.0, g) * 1.05;
+                dm = mat4Multiply(dm, mat4Scale(ds, ds, ds));
+                transparentQueue.push({ mesh: dewdropMesh, mat: MAT_DEWDROP, model: dm });
+              }
+
+              const scSide = sp.scale * g * 0.68;
+              let leftM = mat4Multiply(baseLeafM, mat4Translate(-0.08, 0.02, 0.22));
+              leftM = mat4Multiply(leftM, mat4RotateY(-0.82));
+              leftM = mat4Multiply(leftM, mat4RotateZ(0.18));
+              leftM = mat4Multiply(leftM, mat4Scale(scSide, scSide, scSide));
+              drawMesh(leafArchetypes[1], leftM, MAT_LEAF);
+
+              let rightM = mat4Multiply(baseLeafM, mat4Translate(0.08, 0.02, 0.22));
+              rightM = mat4Multiply(rightM, mat4RotateY(0.82));
+              rightM = mat4Multiply(rightM, mat4RotateZ(-0.18));
+              rightM = mat4Multiply(rightM, mat4Scale(scSide, scSide, scSide));
+              drawMesh(leafArchetypes[2], rightM, MAT_LEAF);
+            }
+
+            // 5. 48 Zarif Cipso Çiçekçiği
+            for (let k = 0; k < gypClusters.length; k++) {
+              const fl = gypClusters[k];
+              const g = easeOutBackSoft(clamp((elapsed - fl.delay) / 0.85, 0, 1));
+              if (g <= 0.01) continue;
+              const flSway = Math.sin(timeSec * 2.1 + k * 0.9) * 0.045 * bloomSettled;
+              let fm = mat4Multiply(plantBase, mat4Translate(fl.x, fl.y, fl.z));
+              fm = mat4Multiply(fm, mat4RotateY(fl.ry + flSway));
+              fm = mat4Multiply(fm, mat4RotateX(fl.rx));
+              fm = mat4Multiply(fm, mat4RotateZ(fl.rz));
+              const sc = fl.scale * g;
+              fm = mat4Multiply(fm, mat4Scale(sc, sc, sc));
+              drawMesh(floretMesh, fm, MAT_FLORET);
+            }
+
+            // 6. ANA ŞATAFATLI, KABARIK, 156 ÇOK TONLU TAÇ YAPRAKLI ÇİÇEK
+            let headMat = mat4Multiply(plantBase, mat4Translate(0.0, 1.84, 0.08));
+            headMat = mat4Multiply(headMat, mat4RotateX(0.40 + Math.sin(timeSec * 1.25) * 0.022 * bloomSettled));
+            headMat = mat4Multiply(headMat, mat4RotateZ(Math.cos(timeSec * 1.05) * 0.018 * bloomSettled));
+
+            const sepG = easeOutCubic(clamp((elapsed - 0.30) / 0.85, 0, 1));
+            if (sepG > 0.01) {
               for (let s = 0; s < 5; s++) {
-                let sm = mat4Multiply(headMat, mat4RotateY((s / 5) * Math.PI * 2 + 0.3));
-                sm = mat4Multiply(sm, mat4RotateX(1.72));
-                const sc = 1.05 * sepalGrow;
+                let sm = mat4Multiply(headMat, mat4RotateY((s / 5) * Math.PI * 2 + 0.35));
+                sm = mat4Multiply(sm, mat4RotateX(lerp(0.55, 1.85, sepG)));
+                const sc = 1.18 * sepG;
                 sm = mat4Multiply(sm, mat4Scale(sc, sc, sc));
                 drawMesh(sepalMesh, sm, MAT_LEAF);
               }
             }
 
-            // Altın Polen Merkezi
-            const stamenGrow = easeOutBackSoft(clamp((elapsed - 2.65) / 1.15, 0, 1));
-            if (stamenGrow > 0.01) {
-              const stMat = mat4Multiply(headMat, mat4Scale(stamenGrow, stamenGrow, stamenGrow));
-              drawMesh(stamensMesh, stMat, MAT_STAMEN);
+            const stamenG = easeOutBackSoft(clamp((elapsed - 3.25) / 1.15, 0, 1));
+            if (stamenG > 0.01) {
+              const stM = mat4Multiply(headMat, mat4Scale(stamenG, stamenG, stamenG));
+              drawMesh(stamensMesh, stM, MAT_STAMEN);
             }
 
-            // 58 Taç Yaprak — Tek Tek Sırayla Açılır, Sonra Hafifçe Sallanır
-            const budPresence = easeOutCubic(clamp((elapsed - 0.15) / 0.75, 0, 1));
+            const budPresence = easeOutCubic(clamp((elapsed - 0.14) / 0.72, 0, 1));
             if (budPresence > 0.01) {
-              for (let i = 0; i < petals.length; i++) {
-                const p = petals[i];
-                const openT = easeOutBackSoft(clamp((elapsed - p.delay) / p.duration, 0, 1));
-                const breathe = Math.sin(timeSec * 1.8 + p.swayPhase) * 0.024 * bloomDone;
+              for (let i = 0; i < heroPetals.length; i++) {
+                const p = heroPetals[i];
+                const openRaw = clamp((elapsed - p.delay) / p.duration, 0, 1);
+                const openT = easeOutBackSoft(openRaw);
+                const breathe = Math.sin(timeSec * 1.72 + p.swayPhase) * 0.024 * bloomSettled;
                 const tilt = lerp(p.closedTilt, p.openTilt, openT) + breathe;
-                const sc = budPresence * lerp(0.56, 1.0, easeOutCubic(clamp((elapsed - p.delay + 0.25) / p.duration, 0, 1))) * p.scaleVar;
+                const sc = budPresence * lerp(0.52, 1.0, easeOutCubic(clamp((elapsed - p.delay + 0.28) / p.duration, 0, 1))) * p.scaleVar;
 
                 let pm = mat4Multiply(headMat, mat4RotateY(p.angle));
                 pm = mat4Multiply(pm, mat4Translate(0, p.yOff, p.radius));
                 pm = mat4Multiply(pm, mat4RotateX(tilt));
+                pm = mat4Multiply(pm, mat4RotateZ(p.twistZ));
                 pm = mat4Multiply(pm, mat4Scale(sc, sc, sc));
-                drawMesh(p.mesh, pm, MAT_PETAL);
+
+                drawMesh(p.arch.mesh, pm, MAT_PETAL, p.tintBase, p.tintTip, 0.97);
+
+                if (p.hasDew && openRaw > 0.55) {
+                  const ds = smoothstep(0.55, 1.0, openRaw) * p.dewScale;
+                  let dm = mat4Multiply(pm, mat4Translate(p.dewPt[0], p.dewPt[1], p.dewPt[2]));
+                  dm = mat4Multiply(dm, mat4RotateX(-1.5708));
+                  dm = mat4Multiply(dm, mat4Scale(ds, ds, ds));
+                  transparentQueue.push({ mesh: dewdropMesh, mat: MAT_DEWDROP, model: dm });
+                }
               }
             }
 
-            // 5. İki Eşlikçi Yarı Açık Pembe Tomurcuk
-            for (let b = 0; b < sideBuds.length; b++) {
-              const bd = sideBuds[b];
+            // 7. Dört Eşlikçi Dolgun Çok Tonlu Tomurcuk
+            for (let b = 0; b < companionBuds.length; b++) {
+              const bd = companionBuds[b];
               const budGrow = easeOutCubic(clamp((elapsed - (bd.delay - 0.55)) / 0.95, 0, 1));
               if (budGrow <= 0.01) continue;
-              const budOpen = easeOutCubic(clamp((elapsed - bd.delay) / 1.65, 0, 1));
-              const bSway = Math.sin(timeSec * 1.7 + b * 2.2) * 0.03 * bloomDone;
+              const budOpen = easeOutCubic(clamp((elapsed - bd.delay) / 1.80, 0, 1)) * bd.openness;
+              const bSway = Math.sin(timeSec * 1.55 + b * 2.1) * 0.032 * bloomSettled;
 
               let bm = mat4Multiply(plantBase, mat4Translate(bd.pos[0], bd.pos[1], bd.pos[2]));
               bm = mat4Multiply(bm, mat4RotateZ(bd.tiltZ + bSway));
@@ -1698,36 +3080,69 @@
               const bsc = bd.scale * budGrow;
               bm = mat4Multiply(bm, mat4Scale(bsc, bsc, bsc));
 
-              for (let s = 0; s < 4; s++) {
-                let sm = mat4Multiply(bm, mat4RotateY((s / 4) * Math.PI * 2));
-                sm = mat4Multiply(sm, mat4RotateX(lerp(0.65, 1.48, budOpen)));
+              for (let s = 0; s < 5; s++) {
+                let sm = mat4Multiply(bm, mat4RotateY((s / 5) * Math.PI * 2 + 0.2));
+                sm = mat4Multiply(sm, mat4RotateX(lerp(0.45, 1.58, budOpen)));
                 sm = mat4Multiply(sm, mat4Scale(0.76, 0.76, 0.76));
                 drawMesh(sepalMesh, sm, MAT_LEAF);
               }
 
-              // İç 5 tomurcuk yaprağı
-              for (let k = 0; k < 5; k++) {
-                let pm = mat4Multiply(bm, mat4RotateY((k / 5) * Math.PI * 2 + 0.25));
-                pm = mat4Multiply(pm, mat4Translate(0, 0.02, 0.06));
-                pm = mat4Multiply(pm, mat4RotateX(lerp(0.10, 0.42, budOpen)));
-                drawMesh(budInnerPetal, pm, MAT_PETAL);
-              }
-
-              // Dış 6 tomurcuk yaprağı
-              for (let k = 0; k < 6; k++) {
-                let pm = mat4Multiply(bm, mat4RotateY((k / 6) * Math.PI * 2 + 0.78));
-                pm = mat4Multiply(pm, mat4Translate(0, 0.0, 0.11));
-                pm = mat4Multiply(pm, mat4RotateX(lerp(0.16, 0.72, budOpen)));
-                drawMesh(budOuterPetal, pm, MAT_PETAL);
+              for (let k = 0; k < bd.petalCount; k++) {
+                const kn = k / (bd.petalCount - 1);
+                const invK = 1.0 - kn;
+                const ang = k * GOLDEN_ANGLE + b * 1.1;
+                const rad = lerp(0.04, 0.16, invK);
+                const openAng = lerp(0.14, 1.15, invK) * budOpen + lerp(0.06, 0.22, invK);
+                let pm = mat4Multiply(bm, mat4RotateY(ang));
+                pm = mat4Multiply(pm, mat4Translate(0, lerp(0.06, -0.03, invK), rad));
+                pm = mat4Multiply(pm, mat4RotateX(openAng));
+                const psc = lerp(0.70, 1.04, invK);
+                pm = mat4Multiply(pm, mat4Scale(psc, psc, psc));
+                const pc = bd.petalColors[k];
+                drawMesh(invK > 0.45 ? budArchOuter.mesh : budArchInner.mesh, pm, MAT_PETAL, pc.base, pc.tip, 0.97);
               }
             }
+
+            // 8. Havada Süzülen 16 Çok Tonlu 3D Taç Yaprak
+            const driftFade = smoothstep(2.4, 4.4, elapsed);
+            if (driftFade > 0.01) {
+              for (let i = 0; i < driftingPetals.length; i++) {
+                const dp = driftingPetals[i];
+                const cycle = ((timeSec * dp.speedY + dp.phase) % 4.6) / 4.6;
+                const py = lerp(dp.yStart, -1.72, cycle);
+                const ang = dp.angle0 + timeSec * dp.swirl + Math.sin(timeSec * 0.9 + dp.phase) * 0.35;
+                const rr = dp.radius + Math.sin(timeSec * 0.7 + dp.phase) * 0.22;
+                const px = Math.cos(ang) * rr;
+                const pz = Math.sin(ang) * rr;
+
+                const envFade = smoothstep(0.0, 0.12, cycle) * (1.0 - smoothstep(0.84, 1.0, cycle)) * driftFade;
+                if (envFade <= 0.01) continue;
+
+                let dm = mat4Multiply(rootMat, mat4Translate(px, py, pz));
+                dm = mat4Multiply(dm, mat4RotateY(ang + timeSec * 0.6));
+                dm = mat4Multiply(dm, mat4RotateX(timeSec * dp.tumbleX + dp.phase));
+                dm = mat4Multiply(dm, mat4RotateZ(Math.sin(timeSec * dp.tumbleZ + dp.phase) * 1.1));
+                const sc = dp.scale * envFade;
+                dm = mat4Multiply(dm, mat4Scale(sc, sc, sc));
+
+                drawMesh(dp.arch.mesh, dm, MAT_PETAL, dp.tintBase, dp.tintTip, 0.97);
+              }
+            }
+
+            // 9. Şeffaf Optik Elemanlar (Vazo İçi Su + Kristal Çiy Damlaları)
+            gl.depthMask(false);
+            for (let t = 0; t < transparentQueue.length; t++) {
+              const item = transparentQueue[t];
+              drawMesh(item.mesh, item.model, item.mat);
+            }
+            gl.depthMask(true);
           }
         };
       }
 
-      /* =========================================================
-         5. OTOMATİK 2D CANVAS YEDEK MOTORU (WebGL yoksa devreye girer)
-         ========================================================= */
+      /* =====================================================================
+         9. OTOMATİK 2D CANVAS YEDEK MOTORU (WebGL yoksa devreye girer)
+         ===================================================================== */
       function initFallback2D() {
         const ctx = canvas.getContext("2d");
         let w = 400, h = 400;
@@ -1745,108 +3160,108 @@
         function render2D(nowMs) {
           const elapsed = (nowMs - interaction.startTime) * 0.001;
           const timeSec = nowMs * 0.001;
-          if (!interaction.dragging) {
-            interaction.rotY += 0.004;
-          }
-
           ctx.clearRect(0, 0, w, h);
+
           const cx = w * 0.5;
           const baseY = h * 0.84;
           const sc = Math.min(w, h) / 480;
-          const sway = Math.sin(timeSec * 1.5) * 6 * sc;
+          const sway = Math.sin(timeSec * 1.4) * 6 * sc;
 
-          // Zemin gölgesi
-          const shGrad = ctx.createRadialGradient(cx, baseY + 6 * sc, 8, cx, baseY + 6 * sc, 96 * sc);
-          shGrad.addColorStop(0, "rgba(10, 3, 6, 0.58)");
-          shGrad.addColorStop(1, "rgba(10, 3, 6, 0)");
+          const shGrad = ctx.createRadialGradient(cx, baseY + 8 * sc, 10, cx, baseY + 8 * sc, 110 * sc);
+          shGrad.addColorStop(0, "rgba(8, 2, 5, 0.62)");
+          shGrad.addColorStop(1, "rgba(8, 2, 5, 0)");
           ctx.fillStyle = shGrad;
           ctx.beginPath();
-          ctx.ellipse(cx, baseY + 6 * sc, 96 * sc, 20 * sc, 0, 0, Math.PI * 2);
+          ctx.ellipse(cx, baseY + 8 * sc, 110 * sc, 22 * sc, 0, 0, Math.PI * 2);
           ctx.fill();
 
-          // Sap
           const stemGrow = easeOutCubic(clamp(elapsed / 1.1, 0, 1));
           const headX = cx + sway;
-          const headY = baseY - (140 + 150 * stemGrow) * sc;
-          ctx.strokeStyle = "#3f7b4c";
+          const headY = baseY - (142 + 154 * stemGrow) * sc;
+          ctx.strokeStyle = "#366c41";
           ctx.lineWidth = 7 * sc;
           ctx.lineCap = "round";
           ctx.beginPath();
-          ctx.moveTo(cx, baseY - 125 * sc);
-          ctx.quadraticCurveTo(cx + sway * 0.5, baseY - 210 * sc, headX, headY);
+          ctx.moveTo(cx, baseY - 128 * sc);
+          ctx.quadraticCurveTo(cx + sway * 0.5, baseY - 215 * sc, headX, headY);
           ctx.stroke();
 
-          // Yapraklar
-          for (let i = -2; i <= 2; i++) {
-            if (i === 0) continue;
-            const g = easeOutCubic(clamp((elapsed - 0.35 - Math.abs(i) * 0.1) / 0.9, 0, 1));
-            ctx.save();
-            ctx.translate(cx + i * 10 * sc, baseY - 148 * sc);
-            ctx.rotate(i * 0.52 + sway * 0.005);
-            ctx.scale(g * sc, g * sc);
-            const lg = ctx.createLinearGradient(0, 0, 0, -90);
-            lg.addColorStop(0, "#1d4b29");
-            lg.addColorStop(1, "#559a5b");
-            ctx.fillStyle = lg;
-            ctx.beginPath();
-            ctx.moveTo(0, 0);
-            ctx.quadraticCurveTo(28, -38, 0, -92);
-            ctx.quadraticCurveTo(-28, -38, 0, 0);
-            ctx.fill();
-            ctx.restore();
-          }
-
-          // Porselen vazo
+          // İşlemeli vazo + altın kulplar
           ctx.save();
           ctx.translate(cx, baseY);
           ctx.scale(sc, sc);
-          const vGrad = ctx.createLinearGradient(-64, 0, 64, 0);
-          vGrad.addColorStop(0, "#cdb8b0");
-          vGrad.addColorStop(0.32, "#fff7f0");
-          vGrad.addColorStop(0.68, "#f0e1d7");
-          vGrad.addColorStop(1, "#b49891");
+
+          ctx.strokeStyle = "#e7c67b";
+          ctx.lineWidth = 6;
+          ctx.beginPath();
+          ctx.moveTo(-36, -138);
+          ctx.bezierCurveTo(-92, -148, -94, -84, -64, -56);
+          ctx.moveTo(36, -138);
+          ctx.bezierCurveTo(92, -148, 94, -84, 64, -56);
+          ctx.stroke();
+
+          const vGrad = ctx.createLinearGradient(-68, 0, 68, 0);
+          vGrad.addColorStop(0, "#c8b3ab");
+          vGrad.addColorStop(0.32, "#fff8f2");
+          vGrad.addColorStop(0.68, "#efe0d6");
+          vGrad.addColorStop(1, "#b1948d");
           ctx.fillStyle = vGrad;
           ctx.beginPath();
-          ctx.moveTo(-40, 0);
-          ctx.bezierCurveTo(-76, -42, -74, -104, -34, -138);
-          ctx.lineTo(-44, -158);
-          ctx.lineTo(44, -158);
-          ctx.lineTo(34, -138);
-          ctx.bezierCurveTo(74, -104, 76, -42, 40, 0);
+          ctx.moveTo(-42, 0);
+          ctx.bezierCurveTo(-80, -44, -78, -106, -35, -140);
+          ctx.lineTo(-48, -164);
+          ctx.lineTo(48, -164);
+          ctx.lineTo(35, -140);
+          ctx.bezierCurveTo(78, -106, 80, -44, 42, 0);
           ctx.closePath();
           ctx.fill();
 
-          // Altın şeritler
-          ctx.strokeStyle = "#e8c87e";
-          ctx.lineWidth = 4;
+          // Altın madalyon işlemesi
+          ctx.strokeStyle = "#e3bf6e";
+          ctx.lineWidth = 2.5;
           ctx.beginPath();
-          ctx.moveTo(-44, -156); ctx.lineTo(44, -156);
-          ctx.moveTo(-34, -136); ctx.lineTo(34, -136);
-          ctx.moveTo(-40, -2);   ctx.lineTo(40, -2);
+          ctx.ellipse(0, -78, 22, 28, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(-48, -161); ctx.lineTo(48, -161);
+          ctx.moveTo(-35, -138); ctx.lineTo(35, -138);
+          ctx.moveTo(-42, -3);   ctx.lineTo(42, -3);
           ctx.stroke();
           ctx.restore();
 
-          // Katmanlı canlı pembe çiçek
+          // Gökkuşağı kabarık çiçek
           ctx.save();
           ctx.translate(headX, headY);
+          const palettes = [
+            ["#e6194b", "#ff8fab"],
+            ["#ff6d1f", "#ffc68a"],
+            ["#e8b400", "#fff294"],
+            ["#15b86c", "#98ffcb"],
+            ["#00a8d6", "#9ef0ff"],
+            ["#2c5eff", "#a3c6ff"],
+            ["#8628e0", "#dfb0ff"],
+            ["#eb1c8b", "#ffa6da"]
+          ];
           const layers = [
-            { n: 12, r: 96, w: 40, c1: "#ff5c9d", c2: "#ffd6e8", delay: 0.6 },
-            { n: 10, r: 76, w: 34, c1: "#f53b85", c2: "#ffc0dc", delay: 1.2 },
-            { n: 8,  r: 56, w: 28, c1: "#e62472", c2: "#ffa6cf", delay: 1.8 },
-            { n: 6,  r: 36, w: 22, c1: "#cc145e", c2: "#ff88be", delay: 2.4 }
+            { n: 22, r: 112, w: 46, delay: 0.50 },
+            { n: 18, r: 92,  w: 40, delay: 1.00 },
+            { n: 14, r: 72,  w: 34, delay: 1.50 },
+            { n: 10, r: 52,  w: 28, delay: 2.00 },
+            { n: 8,  r: 34,  w: 22, delay: 2.50 }
           ];
           for (let l = 0; l < layers.length; l++) {
             const ly = layers[l];
             for (let i = 0; i < ly.n; i++) {
-              const t = easeOutBackSoft(clamp((elapsed - (ly.delay + i * 0.06)) / 1.1, 0, 1));
+              const t = easeOutBackSoft(clamp((elapsed - (ly.delay + i * 0.04)) / 1.05, 0, 1));
               if (t <= 0.01) continue;
-              const ang = (i / ly.n) * Math.PI * 2 + l * 0.4 + Math.sin(timeSec + i) * 0.02;
+              const ang = (i / ly.n) * Math.PI * 2 + l * 0.42 + Math.sin(timeSec + i) * 0.02;
+              const pal = palettes[(i + l * 2) % palettes.length];
               ctx.save();
               ctx.rotate(ang);
               ctx.scale(sc * t, sc * t);
               const pg = ctx.createLinearGradient(0, 0, 0, -ly.r);
-              pg.addColorStop(0, ly.c1);
-              pg.addColorStop(1, ly.c2);
+              pg.addColorStop(0, pal[0]);
+              pg.addColorStop(1, pal[1]);
               ctx.fillStyle = pg;
               ctx.beginPath();
               ctx.moveTo(0, 0);
@@ -1856,26 +3271,15 @@
               ctx.restore();
             }
           }
-
-          const coreT = easeOutCubic(clamp((elapsed - 2.6) / 1.0, 0, 1));
-          if (coreT > 0.01) {
-            const cg = ctx.createRadialGradient(0, 0, 2, 0, 0, 18 * sc * coreT);
-            cg.addColorStop(0, "#fff29e");
-            cg.addColorStop(1, "#e89c1e");
-            ctx.fillStyle = cg;
-            ctx.beginPath();
-            ctx.arc(0, 0, 16 * sc * coreT, 0, Math.PI * 2);
-            ctx.fill();
-          }
           ctx.restore();
         }
 
         return { resize: resize2D, render: render2D };
       }
 
-      /* =========================================================
-         6. BAŞLATMA VE ANA ANİMASYON DÖNGÜSÜ
-         ========================================================= */
+      /* =====================================================================
+         10. BAŞLATMA VE AKICI DÖNGÜ
+         ===================================================================== */
       const renderer = initWebGL() || initFallback2D();
 
       function handleResize() {
